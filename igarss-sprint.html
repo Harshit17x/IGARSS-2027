@@ -1,0 +1,443 @@
+<title>IGARSS 2027 Sprint</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one column field log. Spectrum strip is the hero; today first, then gates, then the full band-by-band schedule. */
+:root {
+  --bg: #eef2ec;
+  --panel: #f8faf6;
+  --fg: #13201a;
+  --muted: #5b6b62;
+  --line: #d3dcd3;
+  --accent: #1f7a52;
+  --accent-ink: #ffffff;
+  --warn: #b26a00;
+  --bad: #b8322a;
+  --cell-off: 0.16;
+  --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c1512; --panel: #13201b; --fg: #e3ece6; --muted: #8fa39a; --line: #24362e;
+    --accent: #4cc38a; --accent-ink: #06130d; --warn: #e0a23a; --bad: #f0675c; --cell-off: 0.22;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c1512; --panel: #13201b; --fg: #e3ece6; --muted: #8fa39a; --line: #24362e;
+  --accent: #4cc38a; --accent-ink: #06130d; --warn: #e0a23a; --bad: #f0675c; --cell-off: 0.22;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font: 15px/1.55 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 64px;
+}
+.wrap { max-width: 920px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
+.eyebrow { font: 500 12px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* Hero */
+.hero { display: grid; gap: 18px; }
+.hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px; }
+.hero h1 { font-size: clamp(34px, 7vw, 60px); line-height: .95; font-weight: 800; letter-spacing: -.02em; }
+.hero h1 span { color: var(--accent); }
+.sub { color: var(--muted); max-width: 52ch; margin-top: 8px; }
+.count { text-align: right; min-width: 0; }
+.count .n { font: 800 clamp(56px, 12vw, 96px)/.85 var(--display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.count .l { font: 500 12px/1.4 var(--mono); color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+
+/* Spectrum strip */
+.spectrum { display: grid; gap: 6px; }
+.strip { display: grid; grid-template-columns: repeat(34, minmax(0, 1fr)); gap: 3px; height: 64px; }
+.cell { position: relative; border: 0; padding: 0; border-radius: 3px; cursor: pointer; background: var(--c); opacity: var(--cell-off); transition: opacity .2s, transform .2s; }
+.cell.part { opacity: .55; }
+.cell.done { opacity: 1; }
+.cell.behind { outline: 2px solid var(--bad); outline-offset: -2px; opacity: .45; }
+.cell.today { opacity: 1; transform: scaleY(1.12); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--fg); }
+.cell.water::after { content: ""; position: absolute; inset: 0; border-radius: 3px; background: repeating-linear-gradient(135deg, transparent 0 3px, rgba(0,0,0,.28) 3px 5px); }
+.cell:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.ticks { display: flex; justify-content: space-between; font: 400 11px/1 var(--mono); color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 5px; }
+
+/* Panels */
+.grid2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; }
+@media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } .count { text-align: left; } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 14px; align-content: start; min-width: 0; }
+.panel h2 { font-size: 22px; font-weight: 700; }
+.status { display: inline-flex; align-items: center; gap: 6px; font: 600 12px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; padding: 6px 9px; border-radius: 999px; border: 1px solid currentColor; width: fit-content; }
+.status.ok { color: var(--accent); }
+.status.late { color: var(--bad); }
+.status.wait { color: var(--warn); }
+
+ul.tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.task { display: flex; gap: 10px; align-items: flex-start; }
+.task input { appearance: none; flex: none; width: 20px; height: 20px; margin: 1px 0 0; border: 2px solid var(--muted); border-radius: 5px; cursor: pointer; display: grid; place-content: center; background: transparent; }
+.task input:checked { background: var(--accent); border-color: var(--accent); }
+.task input:checked::after { content: ""; width: 10px; height: 5px; border: solid var(--accent-ink); border-width: 0 0 2px 2px; transform: rotate(-45deg) translate(1px, -1px); }
+.task input:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.task label { cursor: pointer; min-width: 0; }
+.task input:checked + label { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+
+.gates { display: grid; gap: 10px; }
+.gate { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: baseline; padding-bottom: 10px; border-bottom: 1px dashed var(--line); }
+.gate:last-child { border-bottom: 0; padding-bottom: 0; }
+.gate b { font-weight: 600; }
+.gate small { display: block; color: var(--muted); font-size: 12.5px; }
+.gate .d { font: 500 12px var(--mono); color: var(--muted); }
+.gate .left { font: 600 13px var(--mono); }
+.gate.past .left { color: var(--muted); }
+
+/* Schedule */
+.phase { display: grid; gap: 0; }
+.phase-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; padding: 10px 0; border-bottom: 2px solid var(--fg); }
+.phase-h h3 { font-size: 20px; font-weight: 700; }
+.phase-h .mono { font-size: 12px; color: var(--muted); }
+.day { display: grid; grid-template-columns: 92px 1fr; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 20px; }
+.day.is-today { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%); margin-inline: -10px; padding-inline: 10px; border-radius: 6px; }
+.day .when { display: grid; gap: 2px; align-content: start; }
+.day .when .dt { font: 500 13px var(--mono); }
+.day .when .dw { font: 400 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.chip { font: 600 10.5px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; padding: 4px 6px; border-radius: 4px; width: fit-content; margin-top: 4px; }
+.chip.gate { background: var(--warn); color: var(--bg); }
+.chip.late { background: var(--bad); color: var(--bg); }
+.chip.tdy { background: var(--fg); color: var(--bg); }
+.day .body { display: grid; gap: 8px; min-width: 0; }
+.day .title { font-weight: 600; }
+.note-btn { font: 500 12px var(--mono); color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer; width: fit-content; text-decoration: underline; text-underline-offset: 3px; }
+.note-btn:hover, .note-btn:focus-visible { color: var(--fg); }
+textarea { width: 100%; min-height: 64px; resize: vertical; font: 14px/1.45 var(--body); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (max-width: 480px) { .day { grid-template-columns: 1fr; gap: 6px; } .day .when { grid-auto-flow: column; justify-content: start; gap: 10px; align-items: center; } .chip { margin-top: 0; } }
+
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 12.5px; }
+.foot a { color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .cell.today { animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 2px var(--bg), 0 0 0 6px var(--fg); } }
+}
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="eyebrow">IGARSS 2027 · Reykjavik · 11–16 July</div>
+        <h1>Band selection <span>+</span> SAR<br>for crop fields</h1>
+        <p class="sub">Your schedule as a spectrum: each day from 9 Dec to 11 Jan is one band. Finish a day's tasks and its band lights up.</p>
+      </div>
+      <div class="count">
+        <div class="n mono" id="countN">–</div>
+        <div class="l" id="countL">days to deadline</div>
+      </div>
+    </div>
+
+    <section class="spectrum" aria-label="Schedule spectrum">
+      <div class="strip" id="strip"></div>
+      <div class="ticks" aria-hidden="true"><span>400 nm · 9 Dec</span><span>1400</span><span>1900</span><span>2500 nm · 11 Jan</span></div>
+      <div class="legend">
+        <span><i style="background:var(--fg)"></i>Lit = day complete</span>
+        <span><i style="outline:2px solid var(--bad);outline-offset:-2px"></i>Past day with open tasks</span>
+        <span><i style="background:repeating-linear-gradient(135deg,var(--muted) 0 2px,transparent 2px 4px)"></i>Water-absorption bands: your holiday light days</span>
+      </div>
+    </section>
+  </header>
+
+  <div class="grid2">
+    <section class="panel" id="today" aria-live="polite"></section>
+    <section class="panel">
+      <h2>Gates</h2>
+      <div class="gates" id="gates"></div>
+    </section>
+  </div>
+
+  <section class="panel" style="background:transparent;border:0;padding:0">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px">
+      <h2 style="font-size:28px">Full schedule</h2>
+      <span class="mono" style="color:var(--muted);font-size:12.5px" id="overall"></span>
+    </div>
+    <div id="schedule" style="display:grid;gap:24px"></div>
+  </section>
+
+  <footer class="foot">
+    <span id="sync">Loading your progress…</span>
+    <span>Submit at <a href="https://2027.ieeeigarss.org/papers.php" target="_blank" rel="noopener">2027.ieeeigarss.org/papers.php</a> · deadline 11 Jan 2027, 11:59 PM AoE</span>
+  </footer>
+</div>
+
+<script>
+const PREP = { id: "prep", title: "Lead-time prep", range: "28 Nov – 8 Dec", tasks: [
+  "Register for EnMAP data access (EOWEB GeoPortal) and submit the data request",
+  "Sign up for Google Earth Engine",
+  "Create the Overleaf project from the IGARSS 2027 LaTeX template",
+  "Ask your advisor about the Student Paper Competition attestation",
+  "Set up Zotero, a Python/GPU environment and a git repo"
+]};
+
+const PHASES = [
+  { name: "Literature", days: [
+    ["2026-12-09", "Start the search", ["Read the IGARSS 2027 paper kit", "Run the literature search queries", "Get 40 candidate papers into Zotero"]],
+    ["2026-12-10", "IGARSS proceedings harvest", ["Search IGARSS 2023–2025 proceedings on IEEE Xplore", "Look up Mikio Takagi and Student Prize winners", "Triage down to 20 papers"]],
+    ["2026-12-11", "Deep reading", ["Read 15 papers", "Fill the lit table: task, data, method, metrics, split, limitation"]],
+    ["2026-12-12", "Name the gap", ["Write the gap statement", "Write 3 hypotheses"]],
+    ["2026-12-13", "Gate 1: choose the data path", ["Pick data path A, B or C", "Outline Related Work"], "gate"]
+  ]},
+  { name: "Data pipeline", days: [
+    ["2026-12-14", "Get the data", ["Download hyperspectral scenes and labels", "Pull Sentinel-1 VV/VH from Earth Engine"]],
+    ["2026-12-15", "Preprocess", ["Drop water-absorption bands", "Speckle filter and temporal composite"]],
+    ["2026-12-16", "Align", ["Co-register to the 30 m grid", "Check alignment on 5 field edges"]],
+    ["2026-12-17", "Splits", ["Extract patches and spatial-block splits", "Make the class counts table"]],
+    ["2026-12-18", "Sanity plots", ["Plot spectra per crop", "Plot SAR backscatter per crop"]]
+  ]},
+  { name: "Baselines", days: [
+    ["2026-12-19", "Single-modality baselines", ["HS-only baseline, full bands", "SAR-only baseline"]],
+    ["2026-12-20", "Fusion baselines", ["Early-concat fusion", "Two-stream late fusion"]],
+    ["2026-12-21", "Classic band selection", ["Uniform, variance, MI, mRMR at k = 5, 10, 20, 30, 50"]],
+    ["2026-12-22", "Stronger selectors", ["E-FDPC / OPBS", "BS-Net-style attention selector"]]
+  ]},
+  { name: "Your method", days: [
+    ["2026-12-23", "SAR-conditioned selector", ["Implement the CMI version first"]],
+    ["2026-12-24", "Gate 2: is it working?", ["Baseline table v0 complete", "Selector runs end to end, or drop the learnable-gate version"], "gate"],
+    ["2026-12-25", "Learnable gate (light day)", ["Learnable-gate version, only if Gate 2 passed"]],
+    ["2026-12-26", "Main runs", ["Full runs, 3 seeds, all k"]],
+    ["2026-12-27", "Ablations", ["SAR off / SAR shuffled / SAR for selection only", "Selected-band wavelength figure"]]
+  ]},
+  { name: "Writing", days: [
+    ["2026-12-28", "Methods and experiments", ["Write Methods and Experiments", "Make figures 2 and 3"]],
+    ["2026-12-29", "Front matter", ["Write Intro, Related Work, Data", "Make figures 1 and 4"]],
+    ["2026-12-30", "Fit to 4 pages", ["Write the Conclusion", "Trim to 4 pages plus references", "Check the 800-word minimum"]],
+    ["2026-12-31", "Draft v1 done", ["Read-aloud pass", "Every claim matches a number in a table or figure"], "gate"]
+  ]},
+  { name: "Review and submit", days: [
+    ["2027-01-01", "Get eyes on it", ["Send draft v1 to your advisor and a peer"]],
+    ["2027-01-02", "Re-check", ["Re-run any result that looks off"]],
+    ["2027-01-03", "Catch-up day", ["Close anything still open"]],
+    ["2027-01-04", "Feedback, part 1", ["Apply advisor feedback"]],
+    ["2027-01-05", "Feedback, part 2", ["Apply peer feedback", "Fill citation gaps"]],
+    ["2027-01-06", "Pre-empt reviewers", ["Answer 'why not baseline X' and 'why this split' in the text"]],
+    ["2027-01-07", "Format check", ["4 pages, ALL-CAPS title, no page numbers", "Fonts embedded, under 15 MB, surname.pdf", "Topic codes: L.5, T.18, T.8, T.15"]],
+    ["2027-01-08", "Submit", ["Upload to the IGARSS 2027 portal", "Save the confirmation email"], "gate"],
+    ["2027-01-09", "Reserve", ["Fix and re-upload only if needed"]],
+    ["2027-01-10", "Reserve", ["Nothing planned"]],
+    ["2027-01-11", "Deadline 11:59 PM AoE", ["Confirm the submission shows as complete"]]
+  ]}
+];
+
+const DAYS = PHASES.flatMap(p => p.days.map(([date, title, tasks, kind]) => ({ date, title, tasks, kind, phase: p.name })));
+const GATES = [
+  ["2026-12-13", "Gate 1", "Data in hand, or switch to path C"],
+  ["2026-12-24", "Gate 2", "Baselines done and selector working"],
+  ["2026-12-31", "Draft v1", "Complete 4-page draft"],
+  ["2027-01-08", "Submit", "Three days before the deadline"],
+  ["2027-01-11", "Deadline", "11:59 PM AoE"]
+];
+const DEADLINE = Date.UTC(2027, 0, 12, 11, 59); // 11 Jan 23:59 AoE (UTC-12)
+const START = "2026-12-09";
+
+let state = { done: {}, notes: {} };
+const openNotes = new Set();
+
+const pad = n => String(n).padStart(2, "0");
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const todayIso = () => iso(new Date());
+const parse = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const daysBetween = (a, b) => Math.round((parse(b) - parse(a)) / 86400000);
+const fmt = s => parse(s).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+const wd = s => parse(s).toLocaleDateString("en-GB", { weekday: "short" });
+const tid = (date, i) => `${date}#${i}`;
+const isDone = id => !!state.done[id];
+const dayProgress = d => d.tasks.filter((_, i) => isDone(tid(d.date, i))).length;
+
+function wavelengthColor(i, n) {
+  const wl = 400 + (i / (n - 1)) * 2100;
+  if (wl <= 700) return `hsl(${Math.round(270 - ((wl - 400) / 300) * 270)} 78% 50%)`;
+  const t = (wl - 700) / 1800; // short-wave infrared shown as warm earth tones
+  return `hsl(${Math.round(8 + t * 32)} ${Math.round(70 - t * 30)}% ${Math.round(42 - t * 6)}%)`;
+}
+const isWater = i => { const wl = 400 + (i / (DAYS.length - 1)) * 2100; return (wl >= 1350 && wl <= 1450) || (wl >= 1800 && wl <= 1950); };
+
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  }
+  kids.flat().forEach(k => k != null && e.append(k));
+  return e;
+}
+
+function taskItem(id, text) {
+  const inputId = "t-" + id.replace(/[^a-z0-9]/gi, "-");
+  const cb = el("input", { type: "checkbox", id: inputId, onchange: () => { state.done[id] = cb.checked; if (!cb.checked) delete state.done[id]; save(); render(); document.getElementById(inputId)?.focus(); } });
+  cb.checked = isDone(id);
+  return el("li", { class: "task" }, cb, el("label", { for: inputId, text }));
+}
+
+function behindCount(today) {
+  let n = 0;
+  DAYS.forEach(d => { if (d.date < today) n += d.tasks.length - dayProgress(d); });
+  return n;
+}
+
+function renderHero(today) {
+  const msLeft = DEADLINE - Date.now();
+  const left = Math.max(0, Math.ceil(msLeft / 86400000));
+  const n = document.getElementById("countN"), l = document.getElementById("countL");
+  if (today < START) { n.textContent = daysBetween(today, START); l.textContent = `days until you start · ${left} to deadline`; }
+  else if (msLeft > 0) { n.textContent = left; l.textContent = `days to deadline · day ${Math.min(DAYS.length, daysBetween(START, today) + 1)} of ${DAYS.length}`; }
+  else { n.textContent = "0"; l.textContent = "deadline passed"; }
+
+  const strip = document.getElementById("strip");
+  strip.replaceChildren(...DAYS.map((d, i) => {
+    const done = dayProgress(d), all = d.tasks.length;
+    const cls = ["cell"];
+    if (done === all) cls.push("done"); else if (done > 0) cls.push("part");
+    if (d.date < today && done < all) cls.push("behind");
+    if (d.date === today) cls.push("today");
+    if (isWater(i)) cls.push("water");
+    const b = el("button", { class: cls.join(" "), "aria-label": `${fmt(d.date)}: ${d.title}, ${done} of ${all} done`, title: `${fmt(d.date)} · ${d.title} · ${done}/${all}`,
+      onclick: () => document.getElementById("day-" + d.date)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }) });
+    b.style.setProperty("--c", wavelengthColor(i, DAYS.length));
+    return b;
+  }));
+}
+
+function renderToday(today) {
+  const box = document.getElementById("today");
+  const behind = behindCount(today);
+  const status = behind === 0
+    ? el("span", { class: "status ok", text: today < START ? "Prep window" : "On track" })
+    : el("span", { class: "status late", text: `Behind by ${behind} task${behind > 1 ? "s" : ""}` });
+
+  if (today < START) {
+    const done = PREP.tasks.filter((_, i) => isDone(tid("prep", i))).length;
+    box.replaceChildren(
+      el("div", { class: "eyebrow", text: `Today · ${fmt(today)} · ${PREP.range}` }),
+      el("h2", { text: "Before you start: lead-time tasks" }),
+      status,
+      el("p", { class: "sub", style: "margin:0", text: `These take days to come through, so do them before 9 Dec. ${done} of ${PREP.tasks.length} done.` }),
+      el("ul", { class: "tasks" }, PREP.tasks.map((t, i) => taskItem(tid("prep", i), t)))
+    );
+    return;
+  }
+  const d = DAYS.find(x => x.date === today);
+  if (!d) {
+    box.replaceChildren(el("div", { class: "eyebrow", text: fmt(today) }), el("h2", { text: "The sprint is over" }), el("p", { class: "sub", style: "margin:0", text: "Acceptance notices go out on 12 March 2027." }));
+    return;
+  }
+  const late = DAYS.filter(x => x.date < today && dayProgress(x) < x.tasks.length);
+  box.replaceChildren(
+    el("div", { class: "eyebrow", text: `Today · ${wd(today)} ${fmt(today)} · ${d.phase}` }),
+    el("h2", { text: d.title }),
+    status,
+    el("ul", { class: "tasks" }, d.tasks.map((t, i) => taskItem(tid(d.date, i), t))),
+    late.length ? el("div", { style: "display:grid;gap:8px;border-top:1px dashed var(--line);padding-top:12px" },
+      el("div", { class: "eyebrow", style: "color:var(--bad)", text: "Still open from earlier days" }),
+      el("ul", { class: "tasks" }, late.flatMap(x => x.tasks.map((t, i) => isDone(tid(x.date, i)) ? null : taskItem(tid(x.date, i), `${fmt(x.date)} · ${t}`))))
+    ) : null
+  );
+}
+
+function renderGates(today) {
+  document.getElementById("gates").replaceChildren(...GATES.map(([date, name, what]) => {
+    const n = daysBetween(today, date);
+    return el("div", { class: "gate" + (n < 0 ? " past" : "") },
+      el("span", { class: "d", text: fmt(date) }),
+      el("div", {}, el("b", { text: name }), el("small", { text: what })),
+      el("span", { class: "left", text: n < 0 ? "passed" : n === 0 ? "today" : `${n}d` }));
+  }));
+}
+
+function renderSchedule(today) {
+  const total = DAYS.reduce((s, d) => s + d.tasks.length, 0) + PREP.tasks.length;
+  const done = Object.keys(state.done).length;
+  document.getElementById("overall").textContent = `${done} of ${total} tasks done · ${Math.round(done / total * 100)}%`;
+
+  const prepBlock = el("div", { class: "phase" },
+    el("div", { class: "phase-h" }, el("h3", { text: "Prep" }), el("span", { class: "mono", text: PREP.range })),
+    el("div", { class: "day" }, el("div", { class: "when" }, el("span", { class: "dt", text: "Before" }), el("span", { class: "dw", text: "9 Dec" })),
+      el("div", { class: "body" }, el("div", { class: "title", text: PREP.title }), el("ul", { class: "tasks" }, PREP.tasks.map((t, i) => taskItem(tid("prep", i), t))))));
+
+  const blocks = PHASES.map(p => {
+    const days = DAYS.filter(d => d.phase === p.name);
+    const pd = days.reduce((s, d) => s + dayProgress(d), 0), pt = days.reduce((s, d) => s + d.tasks.length, 0);
+    return el("div", { class: "phase" },
+      el("div", { class: "phase-h" }, el("h3", { text: p.name }), el("span", { class: "mono", text: `${fmt(days[0].date)} – ${fmt(days.at(-1).date)} · ${pd}/${pt}` })),
+      days.map(d => {
+        const prog = dayProgress(d);
+        const chips = [];
+        if (d.date === today) chips.push(el("span", { class: "chip tdy", text: "Today" }));
+        if (d.kind === "gate") chips.push(el("span", { class: "chip gate", text: "Milestone" }));
+        if (d.date < today && prog < d.tasks.length) chips.push(el("span", { class: "chip late", text: "Open" }));
+        const noteOpen = openNotes.has(d.date) || !!state.notes[d.date];
+        const ta = el("textarea", { id: "note-" + d.date, placeholder: "What happened today, blockers, numbers to remember", "aria-label": `Notes for ${fmt(d.date)}`,
+          onchange: e => { const v = e.target.value.trim(); if (v) state.notes[d.date] = v; else delete state.notes[d.date]; save(); } });
+        ta.value = state.notes[d.date] || "";
+        ta.hidden = !noteOpen;
+        const btn = el("button", { class: "note-btn", type: "button", text: noteOpen ? "Notes" : "Add a note",
+          onclick: () => { openNotes.add(d.date); ta.hidden = false; btn.hidden = true; ta.focus(); } });
+        btn.hidden = noteOpen;
+        return el("div", { class: "day" + (d.date === today ? " is-today" : ""), id: "day-" + d.date },
+          el("div", { class: "when" }, el("span", { class: "dt", text: fmt(d.date) }), el("span", { class: "dw", text: wd(d.date) }), chips),
+          el("div", { class: "body" }, el("div", { class: "title", text: d.title }), el("ul", { class: "tasks" }, d.tasks.map((t, i) => taskItem(tid(d.date, i), t))), btn, ta));
+      }));
+  });
+  document.getElementById("schedule").replaceChildren(prepBlock, ...blocks);
+}
+
+function render() {
+  const today = todayIso();
+  renderHero(today); renderToday(today); renderGates(today); renderSchedule(today);
+}
+
+/* Persistence: account storage when available, this browser otherwise. */
+const LS_KEY = "igarss27-sprint";
+let db = null, ref = null, writing = false, again = false;
+const sync = t => document.getElementById("sync").textContent = t;
+try { const c = JSON.parse(localStorage.getItem(LS_KEY) || "null"); if (c && c.done) state = { done: c.done, notes: c.notes || {} }; } catch {}
+
+async function save() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch {}
+  if (!ref) { sync("Saved in this browser only"); return; }
+  if (writing) { again = true; return; }
+  writing = true; sync("Saving…");
+  try { await ref.set({ done: state.done, notes: state.notes, updatedAt: new Date().toISOString() }); sync("Saved to your account"); }
+  catch (e) { sync(e?.code === "invalid_argument" ? "Read-only: you can view progress but not change it" : "Could not save to your account. Saved in this browser."); }
+  writing = false;
+  if (again) { again = false; save(); }
+}
+
+render();
+sync("Saved in this browser only");
+
+(async () => {
+  try { db = await window.claude?.use?.("db"); } catch { db = null; }
+  if (!db) return;
+  ref = db.doc("progress/main");
+  sync("Connecting to your account…");
+  const timer = setTimeout(() => sync("Your account storage isn't answering yet. Changes are kept in this browser."), 10000);
+  let first = true;
+  ref.onSnapshot(snap => {
+    if (!snap.metadata.fromCache) clearTimeout(timer);
+    if (snap.metadata.hasPendingWrites) return;
+    const data = snap.data();
+    if (data && data.done) {
+      state = { done: { ...data.done }, notes: { ...(data.notes || {}) } };
+      try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch {}
+      if (document.activeElement?.tagName !== "TEXTAREA") render();
+    } else if (first && Object.keys(state.done).length) {
+      save(); // carry progress made in this browser into the account
+    }
+    if (!snap.metadata.fromCache) sync("Saved to your account");
+    first = false;
+  }, () => { clearTimeout(timer); ref = null; sync("Account storage stopped. Changes are kept in this browser."); });
+})();
+
+setInterval(() => { if (document.activeElement?.tagName !== "TEXTAREA") render(); }, 60000);
+</script>
