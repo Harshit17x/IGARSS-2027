@@ -193,86 +193,93 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10
 .top-r { display: flex; align-items: center; gap: 12px; }
 .btn.sm { padding: 5px 10px; font-size: 12px; }
 
-/* Lock screen: radar ground station */
-.lock { position: fixed; inset: 0; z-index: 50; overflow-y: auto; display: grid; place-items: center;
-  background: radial-gradient(circle at 50% 32%, color-mix(in srgb, var(--accent) 11%, var(--bg)), var(--bg) 62%);
-  padding: max(24px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
-  transition: opacity .5s ease; }
-.lock.out { opacity: 0; pointer-events: none; }
-.lock-card { width: min(400px, 100%); display: grid; gap: 16px; justify-items: center; text-align: center; }
-.lock h1 { font-size: clamp(26px, 6vw, 34px); font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
-.lock-sub { color: var(--muted); max-width: 40ch; }
-.scope { position: relative; width: min(230px, 60vw); aspect-ratio: 1; max-width: 100%; }
-.scope svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.sweep { position: absolute; inset: 2%; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 285deg, color-mix(in srgb, var(--accent) 50%, transparent) 360deg); animation: spin 4s linear infinite; }
-.ring { fill: none; stroke: var(--line); stroke-width: 1; transition: stroke .3s; }
-.blip { fill: var(--accent); opacity: .15; animation: blip 4s ease-out infinite; }
-.sat { fill: var(--fg); }
-.orbit { transform-origin: 100px 100px; animation: spin 26s linear infinite; }
-.scope-c { position: absolute; inset: 0; display: grid; place-content: center; pointer-events: none; }
-.scope-c span { font: 600 13px var(--mono); background: var(--bg); color: var(--fg); padding: 4px 8px; border-radius: 999px; border: 1px solid var(--line); }
-.acquired .ring { stroke: var(--accent); }
-.acquired .sweep { animation-duration: .7s; }
-.acquired .blip { opacity: 1; animation: none; }
-@keyframes spin { to { transform: rotate(360deg); } }
-@keyframes blip { 0%, 100% { opacity: .15; } 8% { opacity: 1; } }
-.lock form { display: grid; gap: 10px; width: 100%; justify-items: stretch; }
-.lock input[type="password"] { width: 100%; font: 500 18px var(--mono); letter-spacing: .25em; text-align: center; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); }
-.lock input[type="password"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.bands { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; height: 30px; }
-.bands i { border-radius: 3px; background: var(--c); opacity: .14; transition: opacity .18s, transform .18s; }
-.bands i.on { opacity: 1; transform: scaleY(1.08); }
-.bands.bad i { background: var(--bad); opacity: .75; }
-.band-scale { display: flex; justify-content: space-between; font: 400 10.5px var(--mono); color: var(--muted); margin-top: -4px; }
-.lock .btn.primary { padding: 11px 14px; font-size: 15px; }
-.lock .btn:disabled { opacity: .5; cursor: wait; }
-.lock-msg { min-height: 1.4em; font-size: 13.5px; color: var(--muted); }
-.lock-msg.bad { color: var(--bad); }
-.lock-msg.ok { color: var(--accent); font-weight: 600; }
-.shake { animation: shake .35s; }
-@keyframes shake { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
-@media (prefers-reduced-motion: reduce) { .sweep, .orbit, .blip, .shake { animation: none; } .blip { opacity: .6; } }
+/* Aurora backdrop (three.js shader) + sticky section nav */
+:root { --t-paper: #b9a6ff; --t-data: #f0b44c; --t-tool: #5fe0c8; --t-guide: #9fb3a9; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --t-paper: #6d28d9; --t-data: #a15c00; --t-tool: #0f766e; --t-guide: #5a6b61; } }
+:root[data-theme="light"] { --t-paper: #6d28d9; --t-data: #a15c00; --t-tool: #0f766e; --t-guide: #5a6b61; }
+body { position: relative; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+.aurora { position: absolute; top: 0; left: 0; width: 100%; height: 760px; z-index: 0; display: block; pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 30%, transparent 96%); mask-image: linear-gradient(#000 30%, transparent 96%); }
+.wrap { position: relative; z-index: 1; }
+.hero h1 em { background: linear-gradient(100deg, #b9a6ff, var(--accent) 55%, #ffb84d); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.secnav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 6px; border-radius: 999px; border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 70%, transparent); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); }
+.secnav::-webkit-scrollbar { display: none; }
+.secnav button { flex: none; border: 0; background: none; padding: 7px 14px; border-radius: 999px; font: 600 13px var(--body); color: var(--muted); cursor: pointer; transition: background .15s, color .15s; }
+.secnav button:hover { color: var(--fg); }
+.secnav button[aria-current="true"] { background: var(--fg); color: var(--bg); }
+.wrap > section[id], .grid { scroll-margin-top: 76px; }
+
+/* Reading room */
+.library { display: grid; gap: 22px; scroll-margin-top: 76px; }
+.lib-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; }
+.lib-head h2 { font-size: clamp(32px, 5.4vw, 52px); font-weight: 800; letter-spacing: -.035em; line-height: .98; max-width: 15ch; }
+.lib-head p { max-width: 58ch; margin-top: 12px; }
+.lib-count { display: grid; justify-items: end; gap: 4px; }
+.lib-count .v { font: 800 46px/1 var(--display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.lib-count .k { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.start-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.start:first-child { grid-row: span 2; align-content: end; }
+.start:first-child h3 { font-size: clamp(20px, 2.4vw, 28px); }
+.start:first-child .no { font-size: 88px; }
+@media (max-width: 760px) { .start-row { grid-template-columns: 1fr; } .start:first-child { grid-row: auto; align-content: start; } .start:first-child .no { font-size: 56px; } }
+.start { position: relative; display: grid; gap: 10px; align-content: start; padding: 20px; border-radius: 18px; border: 1px solid var(--line); background: var(--panel); overflow: hidden; min-width: 0; isolation: isolate; }
+.start::after { content: ""; position: absolute; z-index: -1; right: -70px; bottom: -90px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c) 32%, transparent), transparent 70%); pointer-events: none; }
+.start .no { font: 800 40px/1 var(--display); letter-spacing: -.04em; color: var(--c); }
+.start h3 { font: 700 17px/1.25 var(--display); letter-spacing: -.01em; }
+.start a.t, .res a.t { color: var(--fg); text-decoration: none; }
+.start a.t:hover, .res a.t:hover { text-decoration: underline; text-underline-offset: 3px; }
+.why { color: var(--muted); font-size: 14px; }
+.lib-ctl { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.lib-search { flex: 1 1 260px; min-width: 0; position: relative; }
+.lib-search input { width: 100%; padding: 11px 14px 11px 38px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); font: 15px var(--body); }
+.lib-search svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--muted); }
+.chips-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.fchip { border: 1px solid var(--line); background: var(--panel); color: var(--muted); border-radius: 999px; padding: 6px 12px; font: 600 12.5px var(--body); cursor: pointer; }
+.fchip:hover { color: var(--fg); }
+.fchip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 14px; }
+.res { display: grid; gap: 9px; align-content: start; padding: 16px 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); min-width: 0; transition: border-color .15s, transform .15s; }
+.res:hover { border-color: color-mix(in srgb, var(--c) 60%, var(--line)); transform: translateY(-2px); }
+.res-top, .res-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.type { font: 600 10.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--c); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); padding: 4px 7px; border-radius: 999px; }
+.res .meta, .start .meta { font: 500 11.5px var(--mono); color: var(--muted); }
+.res h3 { font: 600 15.5px/1.35 var(--body); }
+.daylink { font: 600 11.5px var(--mono); color: var(--fg); background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 9px; cursor: pointer; }
+.daylink:hover { border-color: var(--accent); }
+.readtog { display: inline-flex; align-items: center; gap: 7px; font: 600 12px var(--body); color: var(--muted); cursor: pointer; }
+.readtog input { appearance: none; width: 18px; height: 18px; margin: 0; border: 2px solid var(--muted); border-radius: 5px; display: grid; place-content: center; cursor: pointer; }
+.readtog input:checked { background: var(--accent); border-color: var(--accent); }
+.readtog input:checked::after { content: ""; width: 9px; height: 4px; border: solid var(--accent-ink); border-width: 0 0 2px 2px; transform: rotate(-45deg) translate(1px, -1px); }
+.res.is-read, .start.is-read { opacity: .6; }
+.lib-empty { color: var(--muted); padding: 12px 0; }
+.deeper { display: grid; gap: 12px; padding: 20px; border-radius: 16px; border: 1px dashed var(--line); }
+.deeper .links { display: flex; flex-wrap: wrap; gap: 8px; }
+.deeper a { text-decoration: none; color: var(--fg); border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 7px 12px; font-size: 13.5px; }
+.deeper a:hover { border-color: var(--accent); }
+.reads { display: grid; gap: 6px; }
+.reads a { color: var(--fg); font-size: 14px; text-decoration: none; display: flex; gap: 8px; align-items: baseline; min-width: 0; }
+.reads a::before { content: "↗"; flex: none; color: var(--accent); font: 600 12px var(--mono); }
+.reads a:hover { text-decoration: underline; text-underline-offset: 3px; }
 </style>
 </head>
 <body>
-
-<div class="lock" id="lock">
-  <div class="lock-card" id="lockCard">
-    <div class="eyebrow">Ground station 27-A · secure downlink</div>
-    <div class="scope" aria-hidden="true">
-      <div class="sweep"></div>
-      <svg viewBox="0 0 200 200">
-        <circle cx="100" cy="100" r="96" class="ring"></circle>
-        <circle cx="100" cy="100" r="70" class="ring"></circle>
-        <circle cx="100" cy="100" r="44" class="ring"></circle>
-        <path d="M100 4V196M4 100H196" class="ring"></path>
-        <circle cx="134" cy="62" r="3.5" class="blip"></circle>
-        <circle cx="56" cy="124" r="3" class="blip" style="animation-delay:1.3s"></circle>
-        <circle cx="142" cy="140" r="2.5" class="blip" style="animation-delay:2.6s"></circle>
-        <g class="orbit"><circle cx="100" cy="4" r="5" class="sat"></circle></g>
-      </svg>
-      <div class="scope-c"><span id="lockT">T–</span></div>
-    </div>
-    <h1 id="lockH">Contacting ground station</h1>
-    <p class="lock-sub" id="lockSub">Checking for your passcode.</p>
-    <form id="lockForm">
-      <input type="text" name="username" value="igarss-sprint" autocomplete="username" hidden>
-      <label for="lockIn" class="eyebrow">Passcode</label>
-      <input id="lockIn" name="password" type="password" autocomplete="current-password" disabled>
-      <div class="bands" id="bands" aria-hidden="true"></div>
-      <div class="band-scale" aria-hidden="true"><span>400 nm</span><span>one band per character</span><span>2500 nm</span></div>
-      <button class="btn primary" id="lockGo" type="submit" disabled>Wait</button>
-      <button class="note-btn" id="lockCancel" type="button" style="justify-self:center" hidden>Cancel</button>
-      <p class="lock-msg" id="lockMsg" role="status" aria-live="polite"></p>
-    </form>
-  </div>
-</div>
+<canvas class="aurora" id="aurora" aria-hidden="true"></canvas>
 
 <div class="wrap" hidden>
   <div class="top">
     <span class="eyebrow">IGARSS 2027 · Reykjavík · 11–16 July 2027</span>
     <span class="top-r"><span class="sync" id="sync">Loading your progress</span><button type="button" class="btn sm" id="lockBtn">Lock</button></span>
   </div>
+  <nav class="secnav" id="secnav" aria-label="Sections">
+    <button type="button" data-go="field">Field map</button>
+    <button type="button" data-go="today">Today</button>
+    <button type="button" data-go="signature">Progress</button>
+    <button type="button" data-go="plan">Schedule</button>
+    <button type="button" data-go="library">Reading room</button>
+    <button type="button" data-go="calendar">Calendar</button>
+  </nav>
 
   <header class="hero">
     <div>
@@ -285,7 +292,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10
     </div>
   </header>
 
-  <section class="field" aria-label="Field map of your schedule">
+  <section class="field" id="field" aria-label="Field map of your schedule">
     <div class="map-head">
       <span class="eyebrow" id="mapStat">Field 27-A · 1 parcel = 1 day</span>
       <div class="seg" role="group" aria-label="Map view">
@@ -334,7 +341,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10
     </div>
   </div>
 
-  <section class="panel">
+  <section class="panel" id="signature">
     <div class="sig-head">
       <div style="display:grid;gap:4px">
         <h2>Progress signature</h2>
@@ -345,7 +352,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10
     <div class="chart" id="chart"></div>
   </section>
 
-  <section class="sched">
+  <section class="sched" id="plan">
     <div class="sched-head">
       <h2>Full schedule</h2>
       <span class="mono muted" style="font-size:12.5px" id="overall"></span>
@@ -353,7 +360,35 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10
     <div id="schedule"></div>
   </section>
 
-  <section class="panel">
+  <section class="library" id="library" aria-labelledby="libTitle">
+    <div class="lib-head">
+      <div>
+        <div class="eyebrow">Reading room</div>
+        <h2 id="libTitle">Everything to read, download and cite</h2>
+        <p class="muted" id="libIntro">Papers, datasets, tools and IGARSS rules for this exact paper. Each one says why it matters to you and which day of the plan it belongs to.</p>
+      </div>
+      <div class="lib-count"><div class="v" id="libCount">0/0</div><div class="k">marked as read</div></div>
+    </div>
+    <div>
+      <div class="eyebrow" style="margin-bottom:10px">Start here · read in this order</div>
+      <div class="start-row" id="startRow"></div>
+    </div>
+    <div class="lib-ctl">
+      <label class="lib-search" for="libQ">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+        <input id="libQ" type="search" placeholder="Search titles, authors, notes" aria-label="Search the reading room">
+      </label>
+      <div class="chips-row" id="libChips" role="group" aria-label="Filter by topic"></div>
+    </div>
+    <div class="lib-grid" id="libGrid"></div>
+    <div class="deeper">
+      <div class="eyebrow">Go deeper · live searches</div>
+      <p class="muted" style="font-size:14px">Each link runs a fresh search, so you see papers newer than this list.</p>
+      <div class="links" id="deeper"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="calendar">
     <h2>Put it in your calendar</h2>
     <p class="muted">This page can't send you notifications, but your calendar can. Each button opens Google Calendar with the event filled in, and you save it there.</p>
     <div class="cal-links" id="cal"></div>
@@ -365,6 +400,8 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10
   </footer>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="spectral-gate.js"></script>
 <script>
 /* ---------- Plan ---------- */
 const PAGE_URL = location.hostname.endsWith("github.io") ? location.href.split(/[?#]/)[0] : "https://claude.ai/artifact/JdbZxSuoxBJt2CgcXr72wE";
@@ -445,7 +482,7 @@ const DEADLINE = Date.UTC(2027, 0, 12, 11, 59); // 11 Jan 23:59 AoE (UTC-12)
 const START = "2026-12-09", PREP_START = "2026-11-28", PREP_DUE = "2026-12-08", END = "2027-01-11";
 
 /* ---------- Helpers ---------- */
-let state = { done: {}, notes: {}, focus: {} };
+let state = { done: {}, notes: {}, focus: {}, read: {} };
 const openNotes = new Set(), phaseOpen = {};
 const pad = n => String(n).padStart(2, "0");
 const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -667,6 +704,7 @@ function renderToday(today) {
       el("h2", { text: "Clear the lead-time tasks" }), badges,
       el("p", { class: "tipnote" }, el("b", { text: "Field note. " }), CROPS.Prep.tip),
       el("ul", { class: "tasks" }, PREP.tasks.map((t, i) => taskItem(tid("prep", i), t))),
+      readsList("prep", "Links for these tasks"),
       el("p", { class: "small", text: `Day 1 is ${wd(START)} ${fmt(START)}: ${DAYS[0].title.toLowerCase()}.` }));
     return;
   }
@@ -677,6 +715,7 @@ function renderToday(today) {
     el("div", { class: "eyebrow", text: `Today · D${d.n} · ${wd(today)} ${fmt(today)} · ${d.phase}` }),
     el("h2", { text: d.title }), badges,
     el("ul", { class: "tasks" }, d.tasks.map((t, i) => taskItem(tid(d.date, i), t))),
+    readsList(d.date, "Reading for today"),
     el("p", { class: "tipnote" }, el("b", { text: "Field note. " }), CROPS[d.phase].tip),
     lateBox,
     next ? el("p", { class: "small", text: `Tomorrow: ${next.title}.` }) : null);
@@ -763,14 +802,14 @@ function dayRow(d, today) {
   btn.hidden = noteOpen;
   return el("div", { class: "day" + (d.date === today ? " is-today" : ""), id: "day-" + d.date },
     el("div", { class: "when" }, el("span", { class: "dn", text: "D" + d.n }), el("span", { class: "dt", text: fmt(d.date) }), el("span", { class: "dw", text: wd(d.date) }), el("div", { class: "chips" }, chips)),
-    el("div", { class: "body" }, el("div", { class: "title", text: d.title }), el("ul", { class: "tasks" }, d.tasks.map((t, i) => taskItem(tid(d.date, i), t))), btn, ta));
+    el("div", { class: "body" }, el("div", { class: "title", text: d.title }), el("ul", { class: "tasks" }, d.tasks.map((t, i) => taskItem(tid(d.date, i), t))), readsList(d.date), btn, ta));
 }
 function renderSchedule(today) {
   const done = Object.keys(state.done).length;
   document.getElementById("overall").textContent = `${done} of ${TOTAL} tasks done · ${Math.round(done / TOTAL * 100)}%`;
   const prepRow = el("div", { class: "day", id: "day-prep" },
     el("div", { class: "when" }, el("span", { class: "dn", text: "PREP" }), el("span", { class: "dt", text: "by 8 Dec" })),
-    el("div", { class: "body" }, el("div", { class: "title", text: PREP.title }), el("ul", { class: "tasks" }, PREP.tasks.map((t, i) => taskItem(tid("prep", i), t)))));
+    el("div", { class: "body" }, el("div", { class: "title", text: PREP.title }), el("ul", { class: "tasks" }, PREP.tasks.map((t, i) => taskItem(tid("prep", i), t))), readsList("prep")));
   const blocks = [phaseBlock("Prep", PREP.range, prepRow, prepProgress(), PREP.tasks.length)];
   PHASES.forEach(p => {
     const days = DAYS.filter(d => d.phase === p.name);
@@ -836,22 +875,203 @@ document.getElementById("f25").onclick = () => setDur(25);
 document.getElementById("f50").onclick = () => setDur(50);
 try { const f = JSON.parse(localStorage.getItem(F_KEY) || "null"); if (f && f.fDur) { fDur = f.fDur; fLeft = f.fLeft ?? f.fDur; fEnd = f.fEnd; } } catch {}
 
+/* ---------- Reading room ---------- */
+const LIB_CATS = ["Band selection", "HS + SAR fusion", "Crops & fields", "Evaluation", "Datasets", "Data & tools", "IGARSS 2027"];
+const LIB = [
+  // Band selection
+  { id: "bs-review", cat: "Band selection", type: "Paper", start: 1, day: "2026-12-09", meta: "Sun & Du · IEEE GRSM 2019", url: "https://doi.org/10.1109/MGRS.2019.2911100",
+    title: "Hyperspectral Band Selection: A Review", why: "Six families of methods (ranking, searching, clustering, sparsity, embedding, hybrid), compared on standard scenes. Use its taxonomy to place your SAR-conditioned selector in Related Work." },
+  { id: "lidar-bs", cat: "Band selection", type: "Paper", start: 2, day: "2026-12-12", meta: "Yang, Zhou, Wang · arXiv 2024", url: "https://arxiv.org/abs/2404.03883",
+    title: "LiDAR-Guided Cross-Attention Fusion for Hyperspectral Band Selection and Image Classification", why: "The closest precedent: a second sensor steers which bands survive. It uses LiDAR on urban scenes; you use SAR on crops. Cite it as the idea you extend." },
+  { id: "bsnets", cat: "Band selection", type: "Paper", day: "2026-12-22", meta: "Cai, Liu, Cai · IEEE TGRS 2020", url: "https://arxiv.org/abs/1904.08269",
+    title: "BS-Nets: An End-to-End Framework for Band Selection of Hyperspectral Image", why: "Band attention plus reconstruction. This is your deep, SAR-blind baseline. Official code: github.com/AngryCai/BS-Nets." },
+  { id: "efdpc", cat: "Band selection", type: "Paper", day: "2026-12-22", meta: "Jia, Tang, Zhu, Li · IEEE TGRS 2016 · code", url: "https://github.com/senjia1980/EFDPC",
+    title: "A Novel Ranking-Based Clustering Approach for Hyperspectral Band Selection (E-FDPC)", why: "Classic ranking-clustering baseline with the authors' code. It avoids picking two correlated bands together." },
+  { id: "mrmr", cat: "Band selection", type: "Paper", day: "2026-12-21", meta: "Peng, Long, Ding · IEEE TPAMI 2005", url: "https://doi.org/10.1109/TPAMI.2005.159",
+    title: "Feature Selection Based on Mutual Information: Max-Dependency, Max-Relevance, and Min-Redundancy (mRMR)", why: "The relevance-minus-redundancy idea behind your conditional mutual information selector. Your twist: redundancy is also measured against SAR." },
+  { id: "ocf", cat: "Band selection", type: "Paper", meta: "Wang, Zhang, Li · IEEE TGRS 2018", url: "https://arxiv.org/abs/1904.13036",
+    title: "Optimal Clustering Framework for Hyperspectral Band Selection", why: "Clustering-based selection with an optimal partition. A strong unsupervised baseline if E-FDPC looks too weak." },
+  { id: "attn-bs", cat: "Band selection", type: "Paper", meta: "Ribalta Lorenzo et al. · arXiv 2018", url: "https://arxiv.org/abs/1811.02667",
+    title: "Band Selection from Hyperspectral Images Using Attention-based Convolutional Neural Networks", why: "Uses a classifier's attention weights as band scores. A simple pattern for your learnable gate." },
+  // HS + SAR fusion
+  { id: "hong-bench", cat: "HS + SAR fusion", type: "Paper", day: "2026-12-13", meta: "Hong et al. · ISPRS J. 2021", url: "https://arxiv.org/abs/2105.10196",
+    title: "Multimodal Remote Sensing Benchmark Datasets for Land Cover Classification with a Shared and Specific Feature Learning Model", why: "Defines the Berlin and Augsburg hyperspectral + SAR benchmarks. Your check that the selector works outside your own region." },
+  { id: "mdl", cat: "HS + SAR fusion", type: "Paper", day: "2026-12-20", meta: "Hong et al. · IEEE TGRS 2021", url: "https://arxiv.org/abs/2008.05457",
+    title: "More Diverse Means Better: Multimodal Deep Learning Meets Remote-Sensing Imagery Classification", why: "A menu of fusion strategies (early, middle, late, cross-modal). Pick your two fusion baselines from here and cite them." },
+  { id: "xmodal", cat: "HS + SAR fusion", type: "Paper", meta: "Hong et al. · ISPRS J. 2020", url: "https://arxiv.org/abs/2006.13806",
+    title: "X-ModalNet: A Semi-Supervised Deep Cross-Modal Network for Classification of Remote Sensing Data", why: "Hyperspectral or multispectral with SAR when one modality is scarce. Handy if a reviewer asks what happens without SAR." },
+  { id: "ssmae", cat: "HS + SAR fusion", type: "Paper", meta: "arXiv 2023", url: "https://arxiv.org/abs/2311.04442",
+    title: "SS-MAE: Spatial-Spectral Masked Auto-Encoder for Multi-Source Remote Sensing Image Classification", why: "Recent Berlin and Augsburg numbers for your comparison table." },
+  { id: "msfmamba", cat: "HS + SAR fusion", type: "Paper", meta: "arXiv 2024", url: "https://arxiv.org/abs/2408.14255",
+    title: "MSFMamba: Multi-Scale Feature Fusion State Space Model for Multi-Source Remote Sensing Image Classification", why: "A heavy modern fusion backbone. Cite it as the alternative you chose not to use, and say why (the claim is about bands)." },
+  { id: "c2seg", cat: "HS + SAR fusion", type: "Dataset", meta: "arXiv 2023 · EnMAP + S2 + S1", url: "https://arxiv.org/abs/2309.16499",
+    title: "Cross-City Matters: A Multimodal Remote Sensing Benchmark Dataset for Cross-City Semantic Segmentation", why: "Hyperspectral, Sentinel-2 and Sentinel-1 over Berlin and Augsburg in one package: a ready three-sensor testbed." },
+  { id: "hsi-review", cat: "HS + SAR fusion", type: "Paper", meta: "arXiv 2025 · review", url: "https://arxiv.org/abs/2502.06894",
+    title: "AI-Driven HSI: Multimodality, Fusion, Challenges, and the Deep Learning Revolution", why: "A 2025 review of hyperspectral fusion. Skim the multimodal section for up-to-date related work." },
+  // Crops & fields
+  { id: "h2crop", cat: "Crops & fields", type: "Paper", start: 3, day: "2026-12-11", meta: "H2Crop · arXiv 2025", url: "https://arxiv.org/abs/2506.06155",
+    title: "Fine-grained Hierarchical Crop Type Classification from Integrated Hyperspectral EnMAP Data and Multispectral Sentinel-2 Time Series", why: "EnMAP adds about 4.2% F1 over Sentinel-2 alone for crops. No SAR and no band selection: that is exactly your opening." },
+  { id: "pastisr", cat: "Crops & fields", type: "Paper", start: 4, day: "2026-12-20", meta: "Garnot et al. · 2022 · PASTIS-R", url: "https://arxiv.org/abs/2112.07558",
+    title: "Multi-Modal Temporal Attention Models for Crop Mapping from Satellite Time Series", why: "How SAR + optical fusion is done and compared for crops: early, mid, late and decision fusion. Copy its evaluation style." },
+  { id: "pastis", cat: "Crops & fields", type: "Paper", meta: "Garnot & Landrieu · ICCV 2021", url: "https://arxiv.org/abs/2107.07933",
+    title: "Panoptic Segmentation of Satellite Image Time Series with Convolutional Temporal Attention Networks", why: "Parcel-level (panoptic) metrics. Use them if you report field-level pattern accuracy, not only pixels." },
+  { id: "waldner", cat: "Crops & fields", type: "Paper", meta: "Waldner & Diakogiannis · RSE 2020", url: "https://arxiv.org/abs/1910.12023",
+    title: "Deep learning on edge: extracting field boundaries from satellite images with a convolutional neural network", why: "Predicts field extent, boundary and distance. Borrow its boundary metric for your field-pattern claim." },
+  { id: "fluffy", cat: "Crops & fields", type: "Paper", meta: "arXiv 2024 · S1 + S2", url: "https://arxiv.org/abs/2409.13568",
+    title: "Tackling fluffy clouds: robust agricultural field boundary delineation from Sentinel-1 and Sentinel-2 satellite image time series", why: "Tests SAR for field boundaries under clouds. Read the failure cases: speckle can over-segment fields." },
+  // Evaluation
+  { id: "nalepa", cat: "Evaluation", type: "Paper", start: 5, day: "2026-12-17", meta: "Nalepa, Myller, Kawulok · IEEE GRSL 2019", url: "https://arxiv.org/abs/1811.03707",
+    title: "Validating Hyperspectral Image Segmentation", why: "Shows how random pixel splits leak training data into the test set and inflate accuracy. The reason you split by spatial blocks. Cite it in Methods." },
+  { id: "hsi-survey", cat: "Evaluation", type: "Paper", meta: "Ahmad et al. · arXiv 2024", url: "https://arxiv.org/abs/2404.14955",
+    title: "Traditional to Transformers: A Survey on Current Trends and Future Prospects for Hyperspectral Image Classification", why: "Current classifiers in one place. Use it to justify keeping your classifier small and fixed." },
+  { id: "dfc25", cat: "Evaluation", type: "Guide", meta: "IEEE GRSS · 2025", url: "https://www.grss-ieee.org/community/technical-committees/2025-ieee-grss-data-fusion-contest/",
+    title: "2025 IEEE GRSS Data Fusion Contest: all-weather land cover with SAR and optical", why: "What the GRSS fusion committee rewards: clean baselines, public data and ablations." },
+  // Datasets
+  { id: "pastis-repo", cat: "Datasets", type: "Dataset", day: "2026-12-13", meta: "GitHub · 2,433 patches · 18 crops · France", url: "https://github.com/VSainteuf/pastis-benchmark",
+    title: "PASTIS-R: Sentinel-1 + Sentinel-2 parcel time series", why: "Ready SAR + optical crop data with parcel labels. Your path C fallback and a fusion benchmark." },
+  { id: "h2crop-repo", cat: "Datasets", type: "Dataset", day: "2026-12-13", meta: "GitHub · release announced", url: "https://github.com/flyakon/H2Crop",
+    title: "H2Crop: EnMAP + Sentinel-2 crop dataset", why: "Path B: add Sentinel-1 for the same footprints. Check that the data is actually released before you count on it." },
+  { id: "cdl", cat: "Datasets", type: "Dataset", day: "2026-12-14", meta: "USDA NASS · 30 m · yearly", url: "https://www.nass.usda.gov/Research_and_Science/Cropland/SARS1a.php",
+    title: "USDA Cropland Data Layer", why: "30 m crop labels for the whole US, on the same grid size as EnMAP. The easiest labels for path A." },
+  { id: "eurocrops", cat: "Datasets", type: "Dataset", meta: "Schneider et al. · arXiv 2021", url: "https://arxiv.org/abs/2106.08151",
+    title: "EuroCrops: A Pan-European Dataset for Time Series Crop Type Classification", why: "Harmonised parcel labels from EU farmer declarations. Labels for path A if your EnMAP scene is in Europe." },
+  { id: "sandbox", cat: "Datasets", type: "Dataset", meta: "Scientific Data 2022 · Netherlands", url: "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9279408/",
+    title: "Agricultural SandboxNL: parcel-level processed Sentinel-1 SAR data", why: "Sentinel-1 already processed per parcel and queryable by crop. Saves days of SAR preprocessing for Dutch fields." },
+  { id: "whuhi", cat: "Datasets", type: "Dataset", meta: "Wuhan Univ. · UAV · 270 bands · 400–1000 nm", url: "https://rsidea.whu.edu.cn/e-resource_WHUHi_sharing.htm",
+    title: "WHU-Hi: UAV hyperspectral crop scenes (LongKou, HanChuan, HongHu)", why: "Fine-grained crops with many bands, but no SAR and visible to near-infrared only. Good for testing the selector alone. Academic use only; cite the paper." },
+  { id: "ftw", cat: "Datasets", type: "Dataset", meta: "AAAI 2025 · 24 countries", url: "https://arxiv.org/abs/2409.16252",
+    title: "Fields of The World: A Machine Learning Benchmark Dataset for Global Agricultural Field Boundary Segmentation", why: "Field boundary labels on four continents, with loaders and models in TorchGeo." },
+  { id: "ai4b", cat: "Datasets", type: "Dataset", meta: "ESSD 2023 · Sentinel-2 + 1 m orthophotos", url: "https://essd.copernicus.org/articles/15/317/2023/",
+    title: "AI4Boundaries: an open AI-ready dataset to map field boundaries", why: "European field boundary labels if you add a boundary F1 metric." },
+  { id: "sen4agri", cat: "Datasets", type: "Dataset", meta: "arXiv 2022 · multi-country", url: "https://arxiv.org/abs/2204.00951",
+    title: "Sen4AgriNet: A Sentinel-2 multi-year, multi-country benchmark for crop classification and segmentation", why: "Parcel-aggregated Sentinel-2 crops. Another path C option if hyperspectral access stalls." },
+  // Data & tools
+  { id: "enmap", cat: "Data & tools", type: "Tool", day: "prep", meta: "DLR · registration required", url: "https://www.enmap.org/data_access/",
+    title: "EnMAP data access", why: "Register in the Instrument Planning Portal with an institutional email, then request the catalogue role. Approval takes days, so start now." },
+  { id: "enmapbox", cat: "Data & tools", type: "Tool", meta: "QGIS plugin · docs", url: "https://enmap-box.readthedocs.io/en/latest/",
+    title: "EnMAP-Box", why: "Open, inspect and preprocess EnMAP L2A scenes before you move to Python." },
+  { id: "gee-s1", cat: "Data & tools", type: "Tool", day: "2026-12-14", meta: "Google Earth Engine catalog", url: "https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S1_GRD",
+    title: "Sentinel-1 GRD in Earth Engine", why: "VV/VH backscatter, already calibrated and terrain-corrected. Filter by date and orbit, then export to your grid." },
+  { id: "snap", cat: "Data & tools", type: "Tool", day: "2026-12-15", meta: "ESA", url: "https://step.esa.int/main/download/snap-download/",
+    title: "ESA SNAP (Sentinel-1 toolbox)", why: "Speckle filtering, calibration and terrain correction if you process SAR yourself." },
+  { id: "copbrowser", cat: "Data & tools", type: "Tool", meta: "Copernicus Data Space", url: "https://browser.dataspace.copernicus.eu/",
+    title: "Copernicus Browser", why: "Check Sentinel-1 and Sentinel-2 coverage and clouds over your fields before downloading anything." },
+  { id: "prisma", cat: "Data & tools", type: "Tool", meta: "Italian Space Agency", url: "https://prisma.asi.it/",
+    title: "PRISMA hyperspectral data", why: "A second hyperspectral source if EnMAP has no usable scene over your fields." },
+  { id: "cropscape", cat: "Data & tools", type: "Tool", meta: "USDA · GMU", url: "https://nassgeodata.gmu.edu/CropScape/",
+    title: "CropScape (Cropland Data Layer viewer)", why: "Browse and clip the CDL for your area before downloading it." },
+  { id: "torchgeo", cat: "Data & tools", type: "Tool", meta: "PyTorch library", url: "https://github.com/microsoft/torchgeo",
+    title: "TorchGeo", why: "Geospatial datasets, samplers and pretrained models, including Fields of the World loaders." },
+  { id: "sk-mi", cat: "Data & tools", type: "Tool", day: "2026-12-21", meta: "scikit-learn docs", url: "https://scikit-learn.org/stable/modules/generated/sklearn.feature_selection.mutual_info_classif.html",
+    title: "mutual_info_classif", why: "Mutual information estimates for your MI and mRMR baselines and the CMI selector, in a few lines." },
+  // IGARSS 2027
+  { id: "cfp", cat: "IGARSS 2027", type: "Guide", day: "2026-12-09", meta: "Deadline 11 Jan 2027 AoE", url: "https://2027.ieeeigarss.org/call_for_papers.php",
+    title: "IGARSS 2027 call for papers", why: "Dates, formats and what counts as a full paper versus an abstract." },
+  { id: "kit", cat: "IGARSS 2027", type: "Guide", day: "prep", meta: "4 pages + refs · 800 words min", url: "https://2027.ieeeigarss.org/papers/paper_kit.php",
+    title: "Paper kit and LaTeX / Word templates", why: "The format rules you will be checked against. Load the LaTeX template into Overleaf." },
+  { id: "spc", cat: "IGARSS 2027", type: "Guide", day: "prep", meta: "Same deadline · advisor attestation", url: "https://2027.ieeeigarss.org/spc.php",
+    title: "Student Paper Competition", why: "Full 4-page paper plus an attestation from your advisor by 11 Jan. The best 10 present as finalists." },
+  { id: "takagi", cat: "IGARSS 2027", type: "Guide", day: "2026-12-10", meta: "IEEE GRSS award", url: "https://www.grss-ieee.org/resources/awards/ieee-grss-mikio-takagi-student-prize/",
+    title: "Mikio Takagi Student Prize", why: "First prize of the student competition. Check the eligibility rules: student status, age limit and IEEE membership." },
+  { id: "spp", cat: "IGARSS 2027", type: "Guide", day: "2026-12-10", meta: "IEEE GRSS award", url: "https://www.grss-ieee.org/resources/awards/ieee-grss-student-prize-paper-awards/",
+    title: "GRSS Student Prize Paper Awards", why: "Second and third place. Past winners' 4-page papers show the structure reviewers like." },
+  { id: "topics", cat: "IGARSS 2027", type: "Guide", day: "2027-01-07", meta: "Pick L.5, T.18, T.8, T.15", url: "https://2027.ieeeigarss.org/topics.php",
+    title: "Technical topics", why: "Choosing the right codes sends your paper to agriculture and fusion reviewers." },
+  { id: "submit", cat: "IGARSS 2027", type: "Guide", day: "2027-01-08", meta: "Submission portal", url: "https://2027.ieeeigarss.org/papers.php",
+    title: "Submit your paper", why: "Upload the PDF named after the first author's surname. Save the confirmation email." }
+];
+const DEEPER = [
+  ["Scholar · band selection + SAR", "https://scholar.google.com/scholar?q=hyperspectral+band+selection+SAR"],
+  ["Scholar · EnMAP + Sentinel-1 crops", "https://scholar.google.com/scholar?q=EnMAP+Sentinel-1+crop+classification"],
+  ["Scholar · HS + SAR crop fusion, 2024+", "https://scholar.google.com/scholar?q=hyperspectral+SAR+fusion+crop+classification&as_ylo=2024"],
+  ["IEEE Xplore · band selection SAR crop", "https://ieeexplore.ieee.org/search/searchresult.jsp?queryText=band%20selection%20SAR%20crop"],
+  ["arXiv · newest band selection", "https://arxiv.org/search/?query=hyperspectral+band+selection&searchtype=all&order=-announced_date_first"],
+  ["Semantic Scholar · HS + SAR crops", "https://www.semanticscholar.org/search?q=hyperspectral%20SAR%20crop%20classification"],
+  ["Connected Papers · map a paper's neighbours", "https://www.connectedpapers.com/"]
+];
+const TYPE_C = { Paper: "var(--t-paper)", Dataset: "var(--t-data)", Tool: "var(--t-tool)", Guide: "var(--t-guide)" };
+const START_C = ["#9b7bff", "#2fd39a", "#ff6b81", "#ffb84d", "#5fe0c8"];
+let libCat = "All", libQ = "";
+
+function goDay(day) {
+  const phase = day === "prep" ? "Prep" : DAYS.find(x => x.date === day)?.phase;
+  if (phase) phaseOpen[phase] = true;
+  renderSchedule(todayIso());
+  jumpTo(day === "prep" ? "day-prep" : "day-" + day);
+}
+function dayChip(day) {
+  if (!day) return el("span");
+  const d = DAYS.find(x => x.date === day);
+  return el("button", { class: "daylink", type: "button", text: day === "prep" ? "Prep · before 9 Dec" : `D${d.n} · ${fmt(day)}`, title: "Show this day in the schedule", onclick: () => goDay(day) });
+}
+const extLink = (r, cls) => el("a", { ...(cls ? { class: cls } : {}), href: r.url, target: "_blank", rel: "noopener" }, r.title, " ↗");
+function readToggle(r, prefix) {
+  const id = `${prefix}-${r.id}`;
+  const cb = el("input", { type: "checkbox", id, onchange: () => {
+    if (cb.checked) state.read[r.id] = todayIso(); else delete state.read[r.id];
+    save(); renderLibrary(); renderToday(todayIso()); document.getElementById(id)?.focus();
+  }});
+  cb.checked = !!state.read[r.id];
+  return el("label", { class: "readtog", for: id }, cb, "Read");
+}
+function readsList(key, label) {
+  const items = LIB.filter(r => r.day === key);
+  if (!items.length) return null;
+  return el("div", { class: "reads" }, label ? el("div", { class: "eyebrow", text: label }) : null,
+    items.map(r => extLink(r)));
+}
+function renderLibGrid() {
+  const q = libQ.trim().toLowerCase();
+  const items = LIB.filter(r => (libCat === "All" || r.cat === libCat) && (!q || `${r.title} ${r.meta} ${r.why} ${r.cat} ${r.type}`.toLowerCase().includes(q)));
+  const grid = document.getElementById("libGrid");
+  if (!items.length) { grid.replaceChildren(el("p", { class: "lib-empty", text: "Nothing matches. Try a shorter search or another topic, or use the live searches below." })); return; }
+  grid.replaceChildren(...items.map(r => el("article", { class: "res" + (state.read[r.id] ? " is-read" : ""), style: `--c:${TYPE_C[r.type]}` },
+    el("div", { class: "res-top" }, el("span", { class: "type", text: r.type }), el("span", { class: "meta", text: r.meta })),
+    el("h3", {}, extLink(r, "t")),
+    el("p", { class: "why", text: r.why }),
+    el("div", { class: "res-foot" }, dayChip(r.day), readToggle(r, "rd")))));
+}
+function renderLibrary() {
+  const read = LIB.filter(r => state.read[r.id]).length;
+  document.getElementById("libCount").textContent = `${read}/${LIB.length}`;
+  document.getElementById("startRow").replaceChildren(...LIB.filter(r => r.start).sort((a, b) => a.start - b.start).map((r, i) =>
+    el("article", { class: "start" + (state.read[r.id] ? " is-read" : ""), style: `--c:${START_C[i % START_C.length]}` },
+      el("div", { class: "no", text: String(r.start).padStart(2, "0") }),
+      el("div", { class: "meta", text: r.meta }),
+      el("h3", {}, extLink(r, "t")),
+      el("p", { class: "why", text: r.why }),
+      el("div", { class: "res-foot" }, dayChip(r.day), readToggle(r, "rs")))));
+  document.getElementById("libChips").replaceChildren(...["All", ...LIB_CATS].map(c =>
+    el("button", { class: "fchip", type: "button", "aria-pressed": String(libCat === c), text: c === "All" ? `All ${LIB.length}` : `${c} ${LIB.filter(r => r.cat === c).length}`,
+      onclick: () => { libCat = c; renderLibrary(); } })));
+  renderLibGrid();
+}
+document.getElementById("libQ").addEventListener("input", e => { libQ = e.target.value; renderLibGrid(); });
+document.getElementById("deeper").replaceChildren(...DEEPER.map(([t, u]) => el("a", { href: u, target: "_blank", rel: "noopener", text: `${t} ↗` })));
+
+/* ---------- Section nav ---------- */
+document.querySelectorAll("#secnav button").forEach(b => b.addEventListener("click", () => jumpTo(b.dataset.go)));
+const navIO = new IntersectionObserver(entries => entries.forEach(e => {
+  if (e.isIntersecting) document.querySelectorAll("#secnav button").forEach(b => b.setAttribute("aria-current", String(b.dataset.go === e.target.id)));
+}), { rootMargin: "-40% 0px -55% 0px" });
+["field", "today", "signature", "plan", "library", "calendar"].forEach(id => { const s = document.getElementById(id); if (s) navIO.observe(s); });
+
 /* ---------- Render + persistence ---------- */
 function render() {
   const today = todayIso();
-  renderHero(today); renderToday(today); renderGates(today); renderChart(today); renderSchedule(today); drawMap(false); fDraw();
+  renderHero(today); renderToday(today); renderGates(today); renderChart(today); renderSchedule(today); renderLibrary(); drawMap(false); fDraw();
 }
 const LS_KEY = "igarss-sprint";
 let ref = null, writing = false, again = false;
 function sync(t, cls) { const s = document.getElementById("sync"); s.textContent = t; s.className = "sync" + (cls ? " " + cls : ""); }
-try { const c = JSON.parse(localStorage.getItem(LS_KEY) || "null"); if (c && c.done) state = { done: c.done, notes: c.notes || {}, focus: c.focus || {} }; } catch {}
+try { const c = JSON.parse(localStorage.getItem(LS_KEY) || "null"); if (c && c.done) state = { done: c.done, notes: c.notes || {}, focus: c.focus || {}, read: c.read || {} }; } catch {}
 
 async function save() {
   try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch {}
   if (!ref) { sync("Saved in this browser only", "warn"); return; }
   if (writing) { again = true; return; }
   writing = true; sync("Saving");
-  try { await ref.set({ done: state.done, notes: state.notes, focus: state.focus, updatedAt: new Date().toISOString() }); sync("Saved to your account", "ok"); }
+  try { await ref.set({ done: state.done, notes: state.notes, focus: state.focus, read: state.read, updatedAt: new Date().toISOString() }); sync("Saved to your account", "ok"); }
   catch (e) { sync(e?.code === "invalid_argument" ? "View only: changes are not saved" : "Couldn't reach your account. Saved in this browser.", "warn"); }
   writing = false;
   if (again) { again = false; save(); }
@@ -880,10 +1100,10 @@ document.fonts?.ready?.then(() => drawMap(false));
     if (snap.metadata.hasPendingWrites) return;
     const data = snap.data();
     if (data && data.done) {
-      state = { done: { ...data.done }, notes: { ...(data.notes || {}) }, focus: { ...(data.focus || {}) } };
+      state = { done: { ...data.done }, notes: { ...(data.notes || {}) }, focus: { ...(data.focus || {}) }, read: { ...(data.read || {}) } };
       try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch {}
       if (document.activeElement?.tagName !== "TEXTAREA") render();
-    } else if (first && (Object.keys(state.done).length || Object.keys(state.focus).length)) {
+    } else if (first && (Object.keys(state.done).length || Object.keys(state.focus).length || Object.keys(state.read).length)) {
       save(); // carry progress made in this browser into the account
     }
     if (!snap.metadata.fromCache) sync("Saved to your account", "ok");
@@ -894,31 +1114,29 @@ document.fonts?.ready?.then(() => drawMap(false));
 let lastDay = todayIso();
 setInterval(() => { const t = todayIso(); if (t !== lastDay && document.activeElement?.tagName !== "TEXTAREA") { lastDay = t; render(); } else renderHero(t); }, 60000);
 
-/* ---------- Passcode lock ----------
-   claude.ai: a salted PBKDF2 hash lives in the viewer's private store (data/users/<id>/lock).
-   GitHub Pages: the deploy encrypts this whole page (tools/encrypt-page.mjs) and its gate sets
-   window.__SPRINT_UNLOCKED, so this inner lock stands aside. */
-const app = document.querySelector(".wrap"), lockEl = document.getElementById("lock"), lockIn = document.getElementById("lockIn"),
-  lockMsg = document.getElementById("lockMsg"), lockGo = document.getElementById("lockGo"), bandsEl = document.getElementById("bands");
+/* ---------- Spectral Gate lock (claude.ai copy) ----------
+   A salted PBKDF2 hash lives in the viewer's private store (data/users/<id>/lock).
+   The GitHub Pages copy is encrypted at deploy (tools/encrypt-page.mjs); its gate sets
+   window.__SPRINT_UNLOCKED, so this lock stands aside there. */
+const app = document.querySelector(".wrap");
+let gate = null, auroraFx = null;
 const lk = { mode: "loading", rec: null, pending: null, fails: 0, until: 0, ref: null };
-const LOCK_COPY = {
-  loading: ["Contacting ground station", "Checking for your passcode.", "Wait"],
-  set: ["Set your passcode", "Pick 6 or more characters. You'll type it each time you open this page. If you forget it, ask Claude in a chat to reset this page's lock.", "Next"],
-  confirm: ["Type it again", "Same passcode once more, to make sure.", "Set passcode"],
-  enter: ["Authenticate to open your sprint", "Your plan, progress and notes are on the other side.", "Unlock"],
-  "change-current": ["Change passcode", "First, your current passcode.", "Next"],
-  "change-new": ["Pick a new passcode", "6 or more characters.", "Next"],
-  "change-confirm": ["Type the new one again", "Same passcode once more.", "Save new passcode"]
+const GATE_HERO = {
+  kicker: "IGARSS 2027 · private ground station",
+  title: "Spectral\nGate.",
+  sub: "Twelve bands, one passcode. Every character you type pulls a band out of the cube, and a satellite sweeps it with radar.",
+  label: "Passcode",
+  note: "Your passcode is stored only as a salted PBKDF2-SHA256 hash, in storage on this page that only your account can read."
 };
-function bandColor(t) {
-  const wl = 400 + t * 2100;
-  if (wl <= 700) return `hsl(${Math.round(270 - ((wl - 400) / 300) * 270)} 78% 52%)`;
-  const u = (wl - 700) / 1800;
-  return `hsl(${Math.round(8 + u * 32)} ${Math.round(70 - u * 30)}% ${Math.round(46 - u * 6)}%)`;
-}
-bandsEl.replaceChildren(...Array.from({ length: 12 }, (_, i) => { const b = document.createElement("i"); b.style.setProperty("--c", bandColor(i / 11)); return b; }));
-document.getElementById("lockT").textContent = `T–${Math.max(0, Math.ceil((DEADLINE - Date.now()) / 864e5))} d`;
-
+const LOCK_COPY = {
+  loading: { cardTitle: "Contacting ground station", cardSub: "Checking for your passcode.", button: "Wait" },
+  set: { cardTitle: "Set your passcode", cardSub: "Pick 6 or more characters. You'll type it each time you open this page. If you forget it, ask Claude in a chat to reset this page's lock.", button: "Next", autocomplete: "new-password" },
+  confirm: { cardTitle: "Type it again", cardSub: "Same passcode once more, to make sure.", button: "Set passcode", autocomplete: "new-password" },
+  enter: { cardTitle: "Unlock your sprint", cardSub: "Your plan, progress, notes and reading room are on the other side.", button: "Unlock", autocomplete: "current-password" },
+  "change-current": { cardTitle: "Change passcode", cardSub: "First, your current passcode.", button: "Next", autocomplete: "current-password" },
+  "change-new": { cardTitle: "Pick a new passcode", cardSub: "6 or more characters.", button: "Next", autocomplete: "new-password" },
+  "change-confirm": { cardTitle: "Type the new one again", cardSub: "Same passcode once more.", button: "Save new passcode", autocomplete: "new-password" }
+};
 const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function derive(pass, salt, iter) {
@@ -935,76 +1153,71 @@ async function checkRec(pass, rec) {
   for (let i = 0; i < Math.min(h.length, rec.hash.length); i++) diff |= h.charCodeAt(i) ^ rec.hash.charCodeAt(i);
   return diff === 0;
 }
-function lightBands() {
-  const n = lockIn.value.length;
-  [...bandsEl.children].forEach((b, i) => b.classList.toggle("on", i < n));
-  bandsEl.classList.remove("bad");
+const isLight = () => { const t = document.documentElement.dataset.theme; return t ? t === "light" : matchMedia("(prefers-color-scheme: light)").matches; };
+function startAurora() {
+  if (auroraFx || !window.SpectralGate) return;
+  auroraFx = SpectralGate.aurora(document.getElementById("aurora"), { light: isLight(), intensity: isLight() ? 0.8 : 0.9 });
 }
-function lockMode(m, msg) {
+matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => auroraFx?.setLight(isLight()));
+new MutationObserver(() => auroraFx?.setLight(isLight())).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+function showApp() { app.hidden = false; drawMap(true); startAurora(); }
+function openGate(mode) {
+  if (!window.SpectralGate) { showApp(); return false; }
+  tip.hidden = true; app.hidden = true;
+  gate = SpectralGate.create({ copy: GATE_HERO, onSubmit: onLockSubmit });
+  lockMode(mode);
+  return true;
+}
+function lockMode(m) {
   lk.mode = m;
-  const [h, sub, btn] = LOCK_COPY[m];
-  document.getElementById("lockH").textContent = h;
-  document.getElementById("lockSub").textContent = sub;
-  lockGo.textContent = btn;
-  lockGo.disabled = lockIn.disabled = m === "loading";
-  lockIn.value = ""; lightBands();
-  lockIn.autocomplete = m === "enter" || m === "change-current" ? "current-password" : "new-password";
-  document.getElementById("lockCancel").hidden = !m.startsWith("change");
-  lockMsg.textContent = msg || ""; lockMsg.className = "lock-msg";
-  if (m !== "loading") lockIn.focus();
+  gate.setCopy(LOCK_COPY[m]).clear().message("");
+  gate.busy(m === "loading");
+  gate.cancel(m.startsWith("change") ? () => { lk.pending = null; closeGate(); } : null);
 }
-function lockFail(msg) {
-  lockMsg.textContent = msg; lockMsg.className = "lock-msg bad";
-  bandsEl.classList.add("bad");
-  const card = document.getElementById("lockCard"); card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
-  lockIn.select();
+async function closeGate(successMsg) {
+  const g = gate; gate = null;
+  if (!g) return;
+  if (successMsg) await g.success(successMsg);
+  showApp();
+  await g.close();
 }
-function showApp() { lockEl.hidden = true; lockEl.classList.remove("out", "acquired"); app.hidden = false; drawMap(true); }
-function unlock(msg) {
-  lockMsg.textContent = msg; lockMsg.className = "lock-msg ok";
-  [...bandsEl.children].forEach(b => b.classList.add("on"));
-  lockEl.classList.add("acquired"); lockIn.value = "";
-  const rm = reduceMotion();
-  setTimeout(() => { lockEl.classList.add("out"); setTimeout(showApp, rm ? 0 : 450); }, rm ? 0 : 900);
-}
-function lockNow(mode) { tip.hidden = true; app.hidden = true; lockEl.hidden = false; lockMode(lk.rec ? mode : "set"); }
-
-lockIn.addEventListener("input", lightBands);
-document.getElementById("lockForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  const v = lockIn.value, m = lk.mode;
-  if (m === "loading" || !v) return;
-  lockGo.disabled = true;
+async function onLockSubmit(v) {
+  const m = lk.mode;
+  if (m === "loading" || !gate) return;
+  gate.busy(true);
   try {
     if (m === "set" || m === "change-new") {
-      if (v.length < 6) lockFail("Use at least 6 characters.");
-      else { lk.pending = v; lockMode(m === "set" ? "confirm" : "change-confirm"); }
+      if (v.length < 6) { gate.busy(false).fail("Use at least 6 characters."); return; }
+      lk.pending = v; lockMode(m === "set" ? "confirm" : "change-confirm");
     } else if (m === "confirm" || m === "change-confirm") {
-      if (v !== lk.pending) { lk.pending = null; lockMode(m === "confirm" ? "set" : "change-new"); lockFail("Those didn't match. Start again."); }
-      else { const rec = await makeRecord(v); await lk.ref.set(rec); lk.rec = rec; lk.pending = null; unlock(m === "confirm" ? "Passcode set" : "Passcode changed"); }
+      if (v !== lk.pending) { lk.pending = null; lockMode(m === "confirm" ? "set" : "change-new"); gate.fail("Those didn't match. Start again."); return; }
+      const rec = await makeRecord(v);
+      await lk.ref.set(rec);
+      lk.rec = rec; lk.pending = null;
+      await closeGate(m === "confirm" ? "Passcode set" : "Passcode changed");
     } else {
       const wait = Math.ceil((lk.until - Date.now()) / 1000);
-      if (wait > 0) lockFail(`Too many tries. Wait ${wait} s.`);
-      else if (await checkRec(v, lk.rec)) { lk.fails = 0; m === "enter" ? unlock("Signal acquired") : lockMode("change-new"); }
-      else if (++lk.fails >= 5) { lk.fails = 0; lk.until = Date.now() + 30000; lockFail("Wrong passcode. Locked for 30 s."); }
-      else lockFail(`Wrong passcode. ${5 - lk.fails} more tries before a 30 s wait.`);
+      if (wait > 0) { gate.busy(false).fail(`Too many tries. Wait ${wait} s.`); return; }
+      if (await checkRec(v, lk.rec)) { lk.fails = 0; if (m === "enter") await closeGate("Signal acquired"); else lockMode("change-new"); return; }
+      gate.busy(false);
+      if (++lk.fails >= 5) { lk.fails = 0; lk.until = Date.now() + 30000; gate.fail("Wrong passcode. Locked for 30 s."); }
+      else gate.fail(`Wrong passcode. ${5 - lk.fails} more tries before a 30 s wait.`);
     }
-  } catch { lockFail("Couldn't save or check the passcode. Try again."); }
-  lockGo.disabled = lk.mode === "loading";
-});
-document.getElementById("lockCancel").onclick = () => { lk.pending = null; showApp(); };
-document.getElementById("lockBtn").onclick = () => window.__SPRINT_UNLOCKED ? location.reload() : lockNow("enter");
-document.getElementById("changePass").onclick = () => lockNow("change-current");
+  } catch { gate?.busy(false).fail("Couldn't save or check the passcode. Try again."); }
+}
+document.getElementById("lockBtn").onclick = () => window.__SPRINT_UNLOCKED ? location.reload() : (lk.rec && openGate("enter"));
+document.getElementById("changePass").onclick = () => lk.rec && openGate("change-current");
 
 (async () => {
   if (window.__SPRINT_UNLOCKED) { document.getElementById("changePass").hidden = true; showApp(); return; }
-  lockMode("loading");
+  if (!openGate("loading")) return;
   let db = null, user = null, uid = null;
   try { [db, user] = await Promise.all([window.claude?.use?.("db") ?? null, window.claude?.use?.("user") ?? null]); } catch {}
   try { uid = await user?.id(); } catch {}
   if (!db || !uid || !window.crypto?.subtle) {
-    // No private store here (a local copy of the file): nothing to keep a passcode in, so open directly.
-    document.getElementById("lockBtn").hidden = true; document.getElementById("changePass").hidden = true; showApp(); return;
+    // No private store here (a local copy of the file): nowhere to keep a passcode, so open directly.
+    document.getElementById("lockBtn").hidden = true; document.getElementById("changePass").hidden = true;
+    await closeGate(); return;
   }
   try {
     lk.ref = db.doc(`data/users/${uid}/lock`);
@@ -1012,10 +1225,10 @@ document.getElementById("changePass").onclick = () => lockNow("change-current");
     lk.rec = s.exists ? s.data() : null;
     lockMode(lk.rec ? "enter" : "set");
   } catch {
-    document.getElementById("lockH").textContent = "Can't reach your account";
-    document.getElementById("lockSub").textContent = "Reload the page to try again.";
+    gate?.setCopy({ cardTitle: "Can't reach your account", cardSub: "Reload the page to try again." });
   }
 })();
+
 </script>
 </body>
 </html>

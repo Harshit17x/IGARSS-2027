@@ -16,7 +16,7 @@ const ITER = 600000;
 
 let html = await readFile(inPath, "utf8");
 // Tell the page's own lock that the gate already checked the password.
-const flag = "<script>window.__SPRINT_UNLOCKED = true;</script><style>#lock { display: none !important; }</style>";
+const flag = "<script>window.__SPRINT_UNLOCKED = true;</script>";
 html = /<head>/i.test(html) ? html.replace(/<head>/i, m => m + flag) : flag + html;
 
 const salt = webcrypto.getRandomValues(new Uint8Array(16));
@@ -30,7 +30,11 @@ const back = new TextDecoder().decode(await subtle.decrypt({ name: "AES-GCM", iv
 if (back !== html) throw new Error("Round-trip check failed: ciphertext does not decrypt to the page.");
 
 const gate = await readFile(new URL("./gate.html", import.meta.url), "utf8");
-if (gate.split("__PAYLOAD__").length !== 2) throw new Error("tools/gate.html must contain the __PAYLOAD__ marker exactly once.");
+const lib = await readFile(new URL("../spectral-gate.js", import.meta.url), "utf8");
+for (const marker of ["__PAYLOAD__", "/*__GATE_LIB__*/"]) {
+  if (gate.split(marker).length !== 2) throw new Error(`tools/gate.html must contain the ${marker} marker exactly once.`);
+}
+if (/<\/script/i.test(lib)) throw new Error("spectral-gate.js must not contain a closing script tag.");
 const payload = JSON.stringify({ v: 1, iter: ITER, salt: b64(salt), iv: b64(iv), ct: b64(ct) });
-await writeFile(outPath, gate.replace("__PAYLOAD__", () => payload));
+await writeFile(outPath, gate.replace("/*__GATE_LIB__*/", () => lib).replace("__PAYLOAD__", () => payload));
 console.log(`Encrypted ${inPath} -> ${outPath} (${ct.length} bytes of ciphertext)`);

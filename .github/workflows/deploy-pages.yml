@@ -34,6 +34,8 @@ jobs:
         run: |
           mkdir -p _site
           node tools/encrypt-page.mjs igarss-sprint.html _site/index.html
+          # Visual code only (3D gate + aurora); the decrypted page loads it for its hero.
+          cp spectral-gate.js _site/spectral-gate.js
           touch _site/.nojekyll
       - name: Setup Pages
         uses: actions/configure-pages@v5
