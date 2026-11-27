@@ -1,186 +1,307 @@
 <title>IGARSS 2027 Sprint</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
-/* Layout: one column field log. Spectrum strip is the hero; today first, then gates, then the full band-by-band schedule. */
+/* Layout: night-pass field log. Hero = generated farmland map (1 parcel = 1 day), then today + focus + gates, progress signature, full schedule, calendar hooks. */
 :root {
-  --bg: #eef2ec;
-  --panel: #f8faf6;
-  --fg: #13201a;
-  --muted: #5b6b62;
-  --line: #d3dcd3;
-  --accent: #1f7a52;
-  --accent-ink: #ffffff;
-  --warn: #b26a00;
-  --bad: #b8322a;
-  --cell-off: 0.16;
+  --bg: #0b1210;
+  --panel: #111b17;
+  --panel-2: #17241e;
+  --fg: #e6eee8;
+  --muted: #8ea398;
+  --line: #22332b;
+  --accent: #7be0a5;
+  --accent-ink: #06130d;
+  --warn: #f0b44c;
+  --bad: #ff6b5e;
+  --soil: #3a2f25;
+  --road: #070c0a;
   --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
   --body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: dark;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0c1512; --panel: #13201b; --fg: #e3ece6; --muted: #8fa39a; --line: #24362e;
-    --accent: #4cc38a; --accent-ink: #06130d; --warn: #e0a23a; --bad: #f0675c; --cell-off: 0.22;
-    color-scheme: dark;
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #eef1ea; --panel: #f9faf6; --panel-2: #f1f4ec; --fg: #142019; --muted: #5a6b61; --line: #d4dcd2;
+    --accent: #1d7a4e; --accent-ink: #ffffff; --warn: #a76300; --bad: #c0392b; --soil: #d8c6a5; --road: #e2e6dc;
+    color-scheme: light;
   }
 }
-:root[data-theme="dark"] {
-  --bg: #0c1512; --panel: #13201b; --fg: #e3ece6; --muted: #8fa39a; --line: #24362e;
-  --accent: #4cc38a; --accent-ink: #06130d; --warn: #e0a23a; --bad: #f0675c; --cell-off: 0.22;
-  color-scheme: dark;
+:root[data-theme="light"] {
+  --bg: #eef1ea; --panel: #f9faf6; --panel-2: #f1f4ec; --fg: #142019; --muted: #5a6b61; --line: #d4dcd2;
+  --accent: #1d7a4e; --accent-ink: #ffffff; --warn: #a76300; --bad: #c0392b; --soil: #d8c6a5; --road: #e2e6dc;
+  color-scheme: light;
 }
 * { box-sizing: border-box; }
 body {
   background: var(--bg); color: var(--fg); font: 15px/1.55 var(--body);
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 28px 64px;
+  padding-block: 24px 64px;
 }
-.wrap { max-width: 920px; margin: 0 auto; display: grid; gap: 28px; }
+.wrap { max-width: 1000px; margin: 0 auto; display: grid; gap: 28px; }
 h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
-.eyebrow { font: 500 12px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h2 { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+p { margin: 0; }
+.eyebrow { font: 500 11.5px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+a { color: var(--accent); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* Hero */
-.hero { display: grid; gap: 18px; }
-.hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px; }
-.hero h1 { font-size: clamp(34px, 7vw, 60px); line-height: .95; font-weight: 800; letter-spacing: -.02em; }
-.hero h1 span { color: var(--accent); }
-.sub { color: var(--muted); max-width: 52ch; margin-top: 8px; }
-.count { text-align: right; min-width: 0; }
-.count .n { font: 800 clamp(56px, 12vw, 96px)/.85 var(--display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.count .l { font: 500 12px/1.4 var(--mono); color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+/* Top + hero */
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.sync { font: 500 11.5px var(--mono); color: var(--muted); display: inline-flex; align-items: center; gap: 7px; }
+.sync::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.sync.ok::before { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.sync.warn::before { background: var(--warn); }
+.hero { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 18px 28px; }
+.hero h1 { font-size: clamp(36px, 7.4vw, 72px); line-height: .92; font-weight: 800; letter-spacing: -.035em; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero .sub { color: var(--muted); max-width: 50ch; margin-top: 12px; }
+.count { display: grid; justify-items: end; gap: 4px; }
+.count .n { font: 800 clamp(64px, 13vw, 116px)/.8 var(--display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.count .l { font: 500 11.5px/1.4 var(--mono); color: var(--muted); letter-spacing: .08em; text-transform: uppercase; text-align: right; }
+@media (max-width: 620px) { .count { justify-items: start; } .count .l { text-align: left; } }
 
-/* Spectrum strip */
-.spectrum { display: grid; gap: 6px; }
-.strip { display: grid; grid-template-columns: repeat(34, minmax(0, 1fr)); gap: 3px; height: 64px; }
-.cell { position: relative; border: 0; padding: 0; border-radius: 3px; cursor: pointer; background: var(--c); opacity: var(--cell-off); transition: opacity .2s, transform .2s; }
-.cell.part { opacity: .55; }
-.cell.done { opacity: 1; }
-.cell.behind { outline: 2px solid var(--bad); outline-offset: -2px; opacity: .45; }
-.cell.today { opacity: 1; transform: scaleY(1.12); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--fg); }
-.cell.water::after { content: ""; position: absolute; inset: 0; border-radius: 3px; background: repeating-linear-gradient(135deg, transparent 0 3px, rgba(0,0,0,.28) 3px 5px); }
-.cell:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
-.ticks { display: flex; justify-content: space-between; font: 400 11px/1 var(--mono); color: var(--muted); }
+/* Field map */
+.field { display: grid; gap: 10px; }
+.map-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--panel); }
+.seg button { border: 0; background: none; padding: 6px 14px; border-radius: 999px; cursor: pointer; font: 600 12px var(--mono); letter-spacing: .06em; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.map { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--road); }
+.map canvas { display: block; width: 100%; cursor: pointer; }
+.map .corner { position: absolute; font: 500 10.5px var(--mono); letter-spacing: .06em; color: #f4f6f2; background: rgba(5, 10, 8, .55); padding: 4px 7px; border-radius: 4px; pointer-events: none; }
+.map .tl { top: 10px; left: 10px; } .map .br { bottom: 10px; right: 10px; }
+.tip { position: absolute; z-index: 2; pointer-events: none; background: var(--fg); color: var(--bg); padding: 8px 10px; border-radius: 8px; font-size: 13px; line-height: 1.35; max-width: 240px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.tip b { display: block; font: 600 11px var(--mono); letter-spacing: .05em; text-transform: uppercase; opacity: .75; margin-bottom: 2px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); }
-.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 5px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
 
 /* Panels */
-.grid2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; }
-@media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } .count { text-align: left; } }
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 14px; align-content: start; min-width: 0; }
-.panel h2 { font-size: 22px; font-weight: 700; }
-.status { display: inline-flex; align-items: center; gap: 6px; font: 600 12px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; padding: 6px 9px; border-radius: 999px; border: 1px solid currentColor; width: fit-content; }
-.status.ok { color: var(--accent); }
-.status.late { color: var(--bad); }
-.status.wait { color: var(--warn); }
+.grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.side { display: grid; gap: 20px; min-width: 0; }
+@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; display: grid; gap: 14px; align-content: start; min-width: 0; }
+.today { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 9%, var(--panel)), var(--panel) 55%); }
+.today h2 { font-size: clamp(24px, 3.4vw, 32px); font-weight: 800; letter-spacing: -.02em; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.status { display: inline-flex; align-items: center; gap: 6px; font: 600 11.5px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; padding: 6px 9px; border-radius: 999px; border: 1px solid currentColor; }
+.status.ok { color: var(--accent); } .status.late { color: var(--bad); } .status.info { color: var(--muted); }
+.tipnote { border-left: 3px solid var(--warn); padding: 2px 0 2px 12px; color: var(--muted); font-size: 14px; }
+.tipnote b { color: var(--fg); font-weight: 600; }
 
-ul.tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.task { display: flex; gap: 10px; align-items: flex-start; }
-.task input { appearance: none; flex: none; width: 20px; height: 20px; margin: 1px 0 0; border: 2px solid var(--muted); border-radius: 5px; cursor: pointer; display: grid; place-content: center; background: transparent; }
+ul.tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.task { display: flex; gap: 11px; align-items: flex-start; }
+.task input { appearance: none; flex: none; width: 21px; height: 21px; margin: 1px 0 0; border: 2px solid var(--muted); border-radius: 6px; cursor: pointer; display: grid; place-content: center; background: transparent; transition: background .15s, border-color .15s; }
 .task input:checked { background: var(--accent); border-color: var(--accent); }
 .task input:checked::after { content: ""; width: 10px; height: 5px; border: solid var(--accent-ink); border-width: 0 0 2px 2px; transform: rotate(-45deg) translate(1px, -1px); }
-.task input:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 .task label { cursor: pointer; min-width: 0; }
-.task input:checked + label { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+.task input:checked + label { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent); }
+.late-box { display: grid; gap: 10px; border-top: 1px dashed var(--line); padding-top: 14px; }
 
-.gates { display: grid; gap: 10px; }
-.gate { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: baseline; padding-bottom: 10px; border-bottom: 1px dashed var(--line); }
+/* Focus timer */
+.focus-body { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 16px; align-items: center; }
+.ring { position: relative; width: 124px; height: 124px; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .track { stroke: var(--line); }
+.ring .prog { stroke: var(--accent); transition: stroke-dashoffset .5s linear; }
+.ring .sat { fill: var(--fg); }
+.ring-text { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ring-text .t { font: 600 24px var(--mono); font-variant-numeric: tabular-nums; }
+.ring-text .s { font: 500 10px var(--mono); color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+.focus-ctl { display: grid; gap: 10px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { border: 1px solid var(--line); background: var(--panel-2); padding: 8px 13px; border-radius: 8px; cursor: pointer; font: 600 13px var(--body); }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn[aria-pressed="true"] { border-color: var(--fg); }
+.small { font-size: 12.5px; color: var(--muted); }
+
+.gate { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px dashed var(--line); }
 .gate:last-child { border-bottom: 0; padding-bottom: 0; }
+.gate:first-child { padding-top: 0; }
 .gate b { font-weight: 600; }
 .gate small { display: block; color: var(--muted); font-size: 12.5px; }
 .gate .d { font: 500 12px var(--mono); color: var(--muted); }
 .gate .left { font: 600 13px var(--mono); }
-.gate.past .left { color: var(--muted); }
+.gate.next .left { color: var(--warn); }
+.gate.past { opacity: .55; }
+
+/* Signature chart */
+.sig-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 14px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stat { background: var(--panel-2); border-radius: 10px; padding: 10px 14px; min-width: 104px; }
+.stat .v { font: 700 24px/1 var(--display); font-variant-numeric: tabular-nums; }
+.stat .k { font: 500 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-top: 5px; }
+.chart { overflow-x: auto; }
+.chart svg { display: block; width: 100%; min-width: 520px; height: auto; }
+.chart text { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
 
 /* Schedule */
-.phase { display: grid; gap: 0; }
-.phase-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; padding: 10px 0; border-bottom: 2px solid var(--fg); }
-.phase-h h3 { font-size: 20px; font-weight: 700; }
-.phase-h .mono { font-size: 12px; color: var(--muted); }
-.day { display: grid; grid-template-columns: 92px 1fr; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 20px; }
-.day.is-today { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%); margin-inline: -10px; padding-inline: 10px; border-radius: 6px; }
-.day .when { display: grid; gap: 2px; align-content: start; }
-.day .when .dt { font: 500 13px var(--mono); }
-.day .when .dw { font: 400 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
-.chip { font: 600 10.5px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; padding: 4px 6px; border-radius: 4px; width: fit-content; margin-top: 4px; }
+.sched { display: grid; gap: 14px; }
+.sched-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
+.sched-head h2 { font-size: 28px; }
+details.phase { border-top: 2px solid var(--fg); }
+details.phase > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 16px auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 14px 0; }
+details.phase > summary::-webkit-details-marker { display: none; }
+summary .caret { width: 9px; height: 9px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); transition: transform .15s; }
+details[open] > summary .caret { transform: rotate(45deg); }
+summary h3 { font-size: 20px; font-weight: 700; }
+summary .crop { display: inline-flex; align-items: center; gap: 6px; font: 500 11px var(--mono); color: var(--muted); letter-spacing: .05em; text-transform: uppercase; }
+summary .crop i { width: 10px; height: 10px; border-radius: 3px; }
+summary .meta { display: flex; align-items: center; gap: 10px; justify-self: end; font: 500 12px var(--mono); color: var(--muted); }
+.bar { width: 80px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--c, var(--accent)); }
+@media (max-width: 520px) { details.phase > summary { grid-template-columns: 16px minmax(0, 1fr) auto; } summary .crop { display: none; } .bar { width: 48px; } }
+.day { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); scroll-margin-top: 24px; }
+.day.is-today { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent 75%); margin-inline: -12px; padding-inline: 12px; border-radius: 8px; }
+.day .when { display: grid; gap: 3px; align-content: start; }
+.day .dn { font: 600 11px var(--mono); color: var(--muted); letter-spacing: .06em; }
+.day .dt { font: 500 14px var(--mono); }
+.day .dw { font: 400 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.chip { font: 600 10px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase; padding: 4px 6px; border-radius: 4px; }
 .chip.gate { background: var(--warn); color: var(--bg); }
 .chip.late { background: var(--bad); color: var(--bg); }
 .chip.tdy { background: var(--fg); color: var(--bg); }
-.day .body { display: grid; gap: 8px; min-width: 0; }
-.day .title { font-weight: 600; }
+.day .body { display: grid; gap: 9px; min-width: 0; }
+.day .title { font-weight: 600; font-size: 16px; }
 .note-btn { font: 500 12px var(--mono); color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer; width: fit-content; text-decoration: underline; text-underline-offset: 3px; }
-.note-btn:hover, .note-btn:focus-visible { color: var(--fg); }
-textarea { width: 100%; min-height: 64px; resize: vertical; font: 14px/1.45 var(--body); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
-textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-@media (max-width: 480px) { .day { grid-template-columns: 1fr; gap: 6px; } .day .when { grid-auto-flow: column; justify-content: start; gap: 10px; align-items: center; } .chip { margin-top: 0; } }
+.note-btn:hover { color: var(--fg); }
+textarea { width: 100%; min-height: 66px; resize: vertical; font: 14px/1.45 var(--body); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; }
+@media (max-width: 480px) { .day { grid-template-columns: 1fr; gap: 6px; } .day .when { grid-auto-flow: column; justify-content: start; gap: 10px; align-items: center; } .chips { margin-top: 0; } }
 
-.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 12.5px; }
-.foot a { color: var(--accent); }
-@media (prefers-reduced-motion: no-preference) {
-  .cell.today { animation: pulse 2.4s ease-in-out infinite; }
-  @keyframes pulse { 50% { box-shadow: 0 0 0 2px var(--bg), 0 0 0 6px var(--fg); } }
-}
+/* Calendar */
+.cal-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.cal-links a { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--fg); border: 1px solid var(--line); background: var(--panel-2); padding: 9px 13px; border-radius: 8px; font-size: 14px; }
+.cal-links a:hover { border-color: var(--accent); }
+.cal-links a.main { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.cal-links svg { width: 16px; height: 16px; flex: none; }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 12.5px; }
 </style>
 
 <div class="wrap">
-  <header class="hero">
-    <div class="hero-top">
-      <div>
-        <div class="eyebrow">IGARSS 2027 · Reykjavik · 11–16 July</div>
-        <h1>Band selection <span>+</span> SAR<br>for crop fields</h1>
-        <p class="sub">Your schedule as a spectrum: each day from 9 Dec to 11 Jan is one band. Finish a day's tasks and its band lights up.</p>
-      </div>
-      <div class="count">
-        <div class="n mono" id="countN">–</div>
-        <div class="l" id="countL">days to deadline</div>
-      </div>
-    </div>
-
-    <section class="spectrum" aria-label="Schedule spectrum">
-      <div class="strip" id="strip"></div>
-      <div class="ticks" aria-hidden="true"><span>400 nm · 9 Dec</span><span>1400</span><span>1900</span><span>2500 nm · 11 Jan</span></div>
-      <div class="legend">
-        <span><i style="background:var(--fg)"></i>Lit = day complete</span>
-        <span><i style="outline:2px solid var(--bad);outline-offset:-2px"></i>Past day with open tasks</span>
-        <span><i style="background:repeating-linear-gradient(135deg,var(--muted) 0 2px,transparent 2px 4px)"></i>Water-absorption bands: your holiday light days</span>
-      </div>
-    </section>
-  </header>
-
-  <div class="grid2">
-    <section class="panel" id="today" aria-live="polite"></section>
-    <section class="panel">
-      <h2>Gates</h2>
-      <div class="gates" id="gates"></div>
-    </section>
+  <div class="top">
+    <span class="eyebrow">IGARSS 2027 · Reykjavík · 11–16 July 2027</span>
+    <span class="sync" id="sync">Loading your progress</span>
   </div>
 
-  <section class="panel" style="background:transparent;border:0;padding:0">
-    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px">
-      <h2 style="font-size:28px">Full schedule</h2>
-      <span class="mono" style="color:var(--muted);font-size:12.5px" id="overall"></span>
+  <header class="hero">
+    <div>
+      <h1>Band selection <em>+</em> SAR<br>for crop fields</h1>
+      <p class="sub">Thirty-four days, thirty-four parcels. Finish a day's tasks and its crop comes up. Leave it and the parcel stays bare soil.</p>
     </div>
-    <div id="schedule" style="display:grid;gap:24px"></div>
+    <div class="count">
+      <div class="n" id="countN">–</div>
+      <div class="l" id="countL">days to deadline</div>
+    </div>
+  </header>
+
+  <section class="field" aria-label="Field map of your schedule">
+    <div class="map-head">
+      <span class="eyebrow" id="mapStat">Field 27-A · 1 parcel = 1 day</span>
+      <div class="seg" role="group" aria-label="Map view">
+        <button type="button" id="vOpt" aria-pressed="true">Optical</button>
+        <button type="button" id="vSar" aria-pressed="false">SAR</button>
+      </div>
+    </div>
+    <div class="map" id="map">
+      <canvas id="cv" role="img" aria-label="Field map"></canvas>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+    <div class="legend" id="legend"></div>
   </section>
 
-  <footer class="foot">
-    <span id="sync">Loading your progress…</span>
-    <span>Submit at <a href="https://2027.ieeeigarss.org/papers.php" target="_blank" rel="noopener">2027.ieeeigarss.org/papers.php</a> · deadline 11 Jan 2027, 11:59 PM AoE</span>
+  <div class="grid">
+    <section class="panel today" id="today" aria-live="polite"></section>
+    <div class="side">
+      <section class="panel" aria-label="Focus timer">
+        <div class="eyebrow">Acquisition window · focus timer</div>
+        <div class="focus-body">
+          <div class="ring">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="track" cx="60" cy="60" r="52" fill="none" stroke-width="6"></circle>
+              <circle class="prog" id="fProg" cx="60" cy="60" r="52" fill="none" stroke-width="6" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="0"></circle>
+              <circle class="sat" id="fSat" cx="112" cy="60" r="5"></circle>
+            </svg>
+            <div class="ring-text"><div class="t" id="fT">50:00</div><div class="s" id="fS">ready</div></div>
+          </div>
+          <div class="focus-ctl">
+            <div class="row" role="group" aria-label="Session length">
+              <button type="button" class="btn" id="f25" aria-pressed="false">25 min</button>
+              <button type="button" class="btn" id="f50" aria-pressed="true">50 min</button>
+            </div>
+            <div class="row">
+              <button type="button" class="btn primary" id="fGo">Start</button>
+              <button type="button" class="btn" id="fReset">Reset</button>
+            </div>
+          </div>
+        </div>
+        <p class="small" id="fLog">No focus time logged today.</p>
+      </section>
+      <section class="panel">
+        <h2>Gates</h2>
+        <div id="gates"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel">
+    <div class="sig-head">
+      <div style="display:grid;gap:4px">
+        <h2>Progress signature</h2>
+        <p class="small">Dashed line: where the plan says you should be. Filled curve: what you have ticked off, by the day you did it.</p>
+      </div>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="chart" id="chart"></div>
+  </section>
+
+  <section class="sched">
+    <div class="sched-head">
+      <h2>Full schedule</h2>
+      <span class="mono muted" style="font-size:12.5px" id="overall"></span>
+    </div>
+    <div id="schedule"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Put it in your calendar</h2>
+    <p class="muted">This page can't send you notifications, but your calendar can. Each button opens Google Calendar with the event filled in, and you save it there.</p>
+    <div class="cal-links" id="cal"></div>
+  </section>
+
+  <footer>
+    <span>Submit at <a href="https://2027.ieeeigarss.org/papers.php" target="_blank" rel="noopener">2027.ieeeigarss.org/papers.php</a></span>
+    <span>Deadline 11 Jan 2027, 11:59 PM AoE · notification 12 Mar 2027</span>
   </footer>
 </div>
 
 <script>
-const PREP = { id: "prep", title: "Lead-time prep", range: "28 Nov – 8 Dec", tasks: [
+/* ---------- Plan ---------- */
+const PAGE_URL = "https://claude.ai/artifact/JdbZxSuoxBJt2CgcXr72wE";
+const PREP = { title: "Lead-time prep", range: "28 Nov – 8 Dec", tasks: [
   "Register for EnMAP data access (EOWEB GeoPortal) and submit the data request",
   "Sign up for Google Earth Engine",
   "Create the Overleaf project from the IGARSS 2027 LaTeX template",
   "Ask your advisor about the Student Paper Competition attestation",
   "Set up Zotero, a Python/GPU environment and a git repo"
 ]};
-
+const CROPS = {
+  "Prep":              { crop: "Tilled",  color: "#b58a5a", tip: "EnMAP access can take days to come through. Request it before you need it." },
+  "Literature":        { crop: "Wheat",   color: "#d9b54a", tip: "Write down the split type of every paper you read. Random-pixel splits inflate accuracy." },
+  "Data pipeline":     { crop: "Canola",  color: "#e6d23c", tip: "Check alignment on real field edges before you train anything." },
+  "Baselines":         { crop: "Maize",   color: "#5fa23f", tip: "Keep the classifier fixed. The claim is about band selection, not architecture." },
+  "Your method":       { crop: "Paddy",   color: "#2fa58a", tip: "If the learnable gate is unstable, ship the CMI version and say so in the paper." },
+  "Writing":           { crop: "Alfalfa", color: "#8dbb4c", tip: "Every number in the text must appear in a table or figure." },
+  "Review and submit": { crop: "Sorghum", color: "#cc7f38", tip: "Submit on 8 Jan. Portals slow down near deadlines." }
+};
 const PHASES = [
   { name: "Literature", days: [
     ["2026-12-09", "Start the search", ["Read the IGARSS 2027 paper kit", "Run the literature search queries", "Get 40 candidate papers into Zotero"]],
@@ -229,215 +350,465 @@ const PHASES = [
     ["2027-01-11", "Deadline 11:59 PM AoE", ["Confirm the submission shows as complete"]]
   ]}
 ];
-
 const DAYS = PHASES.flatMap(p => p.days.map(([date, title, tasks, kind]) => ({ date, title, tasks, kind, phase: p.name })));
+DAYS.forEach((d, i) => d.n = i + 1);
 const GATES = [
-  ["2026-12-13", "Gate 1", "Data in hand, or switch to path C"],
-  ["2026-12-24", "Gate 2", "Baselines done and selector working"],
-  ["2026-12-31", "Draft v1", "Complete 4-page draft"],
-  ["2027-01-08", "Submit", "Three days before the deadline"],
-  ["2027-01-11", "Deadline", "11:59 PM AoE"]
+  ["2026-12-13", "Gate 1", "Data in hand, or switch to path C", "G1"],
+  ["2026-12-24", "Gate 2", "Baselines done and selector working", "G2"],
+  ["2026-12-31", "Draft v1", "Complete 4-page draft", "v1"],
+  ["2027-01-08", "Submit", "Three days before the deadline", "Submit"],
+  ["2027-01-11", "Deadline", "11:59 PM AoE", "Due"]
 ];
 const DEADLINE = Date.UTC(2027, 0, 12, 11, 59); // 11 Jan 23:59 AoE (UTC-12)
-const START = "2026-12-09";
+const START = "2026-12-09", PREP_START = "2026-11-28", PREP_DUE = "2026-12-08", END = "2027-01-11";
 
-let state = { done: {}, notes: {} };
-const openNotes = new Set();
-
+/* ---------- Helpers ---------- */
+let state = { done: {}, notes: {}, focus: {} };
+const openNotes = new Set(), phaseOpen = {};
 const pad = n => String(n).padStart(2, "0");
 const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const todayIso = () => iso(new Date());
 const parse = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
 const daysBetween = (a, b) => Math.round((parse(b) - parse(a)) / 86400000);
 const fmt = s => parse(s).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const wd = s => parse(s).toLocaleDateString("en-GB", { weekday: "short" });
 const tid = (date, i) => `${date}#${i}`;
 const isDone = id => !!state.done[id];
 const dayProgress = d => d.tasks.filter((_, i) => isDone(tid(d.date, i))).length;
-
-function wavelengthColor(i, n) {
-  const wl = 400 + (i / (n - 1)) * 2100;
-  if (wl <= 700) return `hsl(${Math.round(270 - ((wl - 400) / 300) * 270)} 78% 50%)`;
-  const t = (wl - 700) / 1800; // short-wave infrared shown as warm earth tones
-  return `hsl(${Math.round(8 + t * 32)} ${Math.round(70 - t * 30)}% ${Math.round(42 - t * 6)}%)`;
-}
-const isWater = i => { const wl = 400 + (i / (DAYS.length - 1)) * 2100; return (wl >= 1350 && wl <= 1450) || (wl >= 1800 && wl <= 1950); };
+const prepProgress = () => PREP.tasks.filter((_, i) => isDone(tid("prep", i))).length;
+const TOTAL = DAYS.reduce((s, d) => s + d.tasks.length, 0) + PREP.tasks.length;
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function el(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
-    if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+    if (k === "class") e.className = v; else if (k === "text") e.textContent = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
   }
   kids.flat().forEach(k => k != null && e.append(k));
   return e;
 }
+function jumpTo(id) { document.getElementById(id)?.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); }
 
 function taskItem(id, text) {
   const inputId = "t-" + id.replace(/[^a-z0-9]/gi, "-");
-  const cb = el("input", { type: "checkbox", id: inputId, onchange: () => { state.done[id] = cb.checked; if (!cb.checked) delete state.done[id]; save(); render(); document.getElementById(inputId)?.focus(); } });
+  const cb = el("input", { type: "checkbox", id: inputId, onchange: () => {
+    if (cb.checked) state.done[id] = todayIso(); else delete state.done[id];
+    save(); render(); document.getElementById(inputId)?.focus();
+  }});
   cb.checked = isDone(id);
   return el("li", { class: "task" }, cb, el("label", { for: inputId, text }));
 }
-
-function behindCount(today) {
-  let n = 0;
-  DAYS.forEach(d => { if (d.date < today) n += d.tasks.length - dayProgress(d); });
+const behindCount = today => DAYS.reduce((n, d) => d.date < today ? n + d.tasks.length - dayProgress(d) : n, 0)
+  + (today > PREP_DUE ? PREP.tasks.length - prepProgress() : 0);
+function streak() {
+  const days = new Set(Object.values(state.done).filter(v => typeof v === "string"));
+  let d = todayIso(); if (!days.has(d)) d = addDays(d, -1);
+  let n = 0; while (days.has(d)) { n++; d = addDays(d, -1); }
   return n;
 }
 
+/* ---------- Hero ---------- */
 function renderHero(today) {
-  const msLeft = DEADLINE - Date.now();
-  const left = Math.max(0, Math.ceil(msLeft / 86400000));
+  const msLeft = DEADLINE - Date.now(), left = Math.max(0, Math.ceil(msLeft / 86400000));
   const n = document.getElementById("countN"), l = document.getElementById("countL");
-  if (today < START) { n.textContent = daysBetween(today, START); l.textContent = `days until you start · ${left} to deadline`; }
+  if (today < START) { n.textContent = daysBetween(today, START); l.textContent = `days until day 1 · ${left} to deadline`; }
   else if (msLeft > 0) { n.textContent = left; l.textContent = `days to deadline · day ${Math.min(DAYS.length, daysBetween(START, today) + 1)} of ${DAYS.length}`; }
   else { n.textContent = "0"; l.textContent = "deadline passed"; }
-
-  const strip = document.getElementById("strip");
-  strip.replaceChildren(...DAYS.map((d, i) => {
-    const done = dayProgress(d), all = d.tasks.length;
-    const cls = ["cell"];
-    if (done === all) cls.push("done"); else if (done > 0) cls.push("part");
-    if (d.date < today && done < all) cls.push("behind");
-    if (d.date === today) cls.push("today");
-    if (isWater(i)) cls.push("water");
-    const b = el("button", { class: cls.join(" "), "aria-label": `${fmt(d.date)}: ${d.title}, ${done} of ${all} done`, title: `${fmt(d.date)} · ${d.title} · ${done}/${all}`,
-      onclick: () => document.getElementById("day-" + d.date)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }) });
-    b.style.setProperty("--c", wavelengthColor(i, DAYS.length));
-    return b;
-  }));
 }
 
+/* ---------- Field map ---------- */
+const cv = document.getElementById("cv"), mapBox = document.getElementById("map"), tip = document.getElementById("tip");
+let view = "optical", geo = null, base = null, speckle = null, sweepRaf = 0;
+
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const hex = h => { h = h.replace("#", ""); if (h.length === 3) h = h.split("").map(c => c + c).join(""); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
+const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const shade = (c, f) => c.map(v => Math.max(0, Math.min(255, Math.round(v * (1 + f)))));
+const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+const lum = c => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+
+function buildGeometry(w) {
+  const narrow = w < 560, cols = narrow ? 5 : 7, rows = narrow ? 7 : 5;
+  const cw = w / cols, ch = cw * (narrow ? 0.8 : 0.58), h = ch * rows;
+  const rnd = mulberry32(2027);
+  const pts = [];
+  for (let r = 0; r <= rows; r++) { pts[r] = []; for (let c = 0; c <= cols; c++) {
+    const inner = r > 0 && r < rows && c > 0 && c < cols;
+    pts[r][c] = [c * cw + (inner ? (rnd() - .5) * cw * .38 : 0), r * ch + (inner ? (rnd() - .5) * ch * .38 : 0)];
+  }}
+  const angles = [0, 90, 28, -28, 62, -62, 12];
+  const parcels = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const idx = r * cols + (r % 2 ? cols - 1 - c : c); // snake order so consecutive days touch
+    const raw = [pts[r][c], pts[r][c + 1], pts[r + 1][c + 1], pts[r + 1][c]];
+    const cx = raw.reduce((s, p) => s + p[0], 0) / 4, cy = raw.reduce((s, p) => s + p[1], 0) / 4;
+    const poly = raw.map(([x, y]) => { const dx = x - cx, dy = y - cy, L = Math.hypot(dx, dy) || 1, k = Math.max(0, 1 - 3.2 / L); return [cx + dx * k, cy + dy * k]; });
+    parcels[idx] = { poly, cx, cy, angle: angles[Math.floor(rnd() * angles.length)], w: cw };
+  }
+  return { w, h, parcels };
+}
+function makeSpeckle() {
+  const c = document.createElement("canvas"); c.width = c.height = 160;
+  const x = c.getContext("2d"), img = x.createImageData(160, 160), rnd = mulberry32(7);
+  for (let i = 0; i < img.data.length; i += 4) { const v = Math.min(255, Math.round(255 * (0.42 + Math.min(1, -Math.log(rnd() + 1e-6) * 0.45)))); img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+  x.putImageData(img, 0, 0); return c;
+}
+function parcelInfo(i, today) {
+  if (i === 0) { const p = prepProgress(); return { label: "PREP", sub: "to 8 Dec", phase: "Prep", frac: p / PREP.tasks.length, done: p, total: PREP.tasks.length, title: PREP.title, date: null, behind: today > PREP_DUE && p < PREP.tasks.length, isToday: today < START, gate: false, id: "day-prep" }; }
+  const d = DAYS[i - 1], p = dayProgress(d);
+  return { label: "D" + d.n, sub: fmt(d.date), phase: d.phase, frac: p / d.tasks.length, done: p, total: d.tasks.length, title: d.title, date: d.date, behind: d.date < today && p < d.tasks.length, isToday: d.date === today, gate: d.kind === "gate", id: "day-" + d.date };
+}
+function pathPoly(x, poly) { x.beginPath(); poly.forEach(([px, py], i) => i ? x.lineTo(px, py) : x.moveTo(px, py)); x.closePath(); }
+
+function drawBase() {
+  const dpr = window.devicePixelRatio || 1, { w, h, parcels } = geo, today = todayIso();
+  base = document.createElement("canvas"); base.width = Math.round(w * dpr); base.height = Math.round(h * dpr);
+  const x = base.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  x.fillStyle = css("--road"); x.fillRect(0, 0, w, h);
+  const soil = hex(css("--soil")), bad = css("--bad"), accent = css("--accent"), warn = css("--warn");
+  if (!speckle) speckle = makeSpeckle();
+  const pat = x.createPattern(speckle, "repeat");
+  parcels.forEach((pc, i) => {
+    const info = parcelInfo(i, today);
+    let fill;
+    if (view === "optical") fill = mix(soil, hex(CROPS[info.phase].color), info.frac === 0 ? 0 : 0.35 + 0.65 * info.frac);
+    else { const g = Math.round(255 * (0.14 + 0.66 * info.frac)); fill = [g, g, g]; }
+    x.save(); pathPoly(x, pc.poly); x.fillStyle = rgb(fill); x.fill(); x.clip();
+    if (view === "optical") {
+      x.translate(pc.cx, pc.cy); x.rotate(pc.angle * Math.PI / 180);
+      x.strokeStyle = rgb(shade(fill, info.frac > 0 ? -0.22 : -0.12)); x.lineWidth = info.frac > 0 ? 1.6 : 1;
+      const R = pc.w; x.beginPath(); for (let k = -R; k <= R; k += 6) { x.moveTo(-R, k); x.lineTo(R, k); } x.stroke();
+    } else {
+      x.globalCompositeOperation = "multiply"; x.fillStyle = pat; x.fillRect(pc.cx - pc.w, pc.cy - pc.w, pc.w * 2, pc.w * 2);
+    }
+    x.restore();
+    if (info.behind) { x.save(); pathPoly(x, pc.poly); x.setLineDash([5, 4]); x.strokeStyle = bad; x.lineWidth = 2; x.stroke(); x.restore(); }
+    if (info.isToday) { x.save(); pathPoly(x, pc.poly); x.strokeStyle = accent; x.lineWidth = 3; x.shadowColor = accent; x.shadowBlur = 12; x.stroke(); x.restore(); }
+    const ink = lum(fill) > 0.52 ? "#141a16" : "#f3f6f2";
+    x.fillStyle = ink; x.textAlign = "center"; x.textBaseline = "middle";
+    const big = Math.max(10, Math.min(14, pc.w / 7));
+    x.font = `600 ${big}px "IBM Plex Mono", ui-monospace, monospace`; x.fillText(info.label, pc.cx, pc.cy - big * .55);
+    x.font = `400 ${big - 2}px "IBM Plex Mono", ui-monospace, monospace`; x.globalAlpha = .8; x.fillText(info.sub, pc.cx, pc.cy + big * .6); x.globalAlpha = 1;
+    if (info.gate) { const fx = pc.cx + pc.w * .26, fy = pc.cy - big * 1.6; x.strokeStyle = ink; x.lineWidth = 1.5; x.beginPath(); x.moveTo(fx, fy + 12); x.lineTo(fx, fy - 4); x.stroke(); x.fillStyle = warn; x.beginPath(); x.moveTo(fx, fy - 4); x.lineTo(fx + 10, fy); x.lineTo(fx, fy + 4); x.closePath(); x.fill(); }
+  });
+}
+function paint(sweepX) {
+  const dpr = window.devicePixelRatio || 1, x = cv.getContext("2d");
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(base, 0, 0);
+  if (sweepX == null) return;
+  x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const g = x.createLinearGradient(sweepX - 90, 0, sweepX, 0), a = css("--accent");
+  g.addColorStop(0, "transparent"); g.addColorStop(1, a);
+  x.globalAlpha = .28; x.fillStyle = g; x.fillRect(sweepX - 90, 0, 90, geo.h);
+  x.globalAlpha = .9; x.fillStyle = a; x.fillRect(sweepX - 1, 0, 2, geo.h); x.globalAlpha = 1;
+}
+function sweep() {
+  cancelAnimationFrame(sweepRaf);
+  if (reduceMotion()) { paint(); return; }
+  const t0 = performance.now(), dur = 1500;
+  const step = now => { const t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 3); paint(t < 1 ? -40 + e * (geo.w + 130) : null); if (t < 1) sweepRaf = requestAnimationFrame(step); };
+  sweepRaf = requestAnimationFrame(step);
+}
+function drawMap(withSweep) {
+  const w = Math.round(mapBox.clientWidth); if (!w) return;
+  if (!geo || geo.w !== w) geo = buildGeometry(w);
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(geo.w * dpr); cv.height = Math.round(geo.h * dpr); cv.style.height = geo.h + "px";
+  drawBase(); withSweep ? sweep() : paint();
+  const today = todayIso(), full = DAYS.filter(d => dayProgress(d) === d.tasks.length).length, late = DAYS.filter(d => d.date < today && dayProgress(d) < d.tasks.length).length;
+  cv.setAttribute("aria-label", `Field map: ${full} of ${DAYS.length} days fully planted, ${late} past days with open tasks.`);
+  document.getElementById("mapStat").textContent = `${view === "optical" ? "EnMAP · true colour" : "Sentinel-1 · VH backscatter"} · 1 parcel = 1 day · ${full}/${DAYS.length} planted`;
+  renderLegend();
+}
+function renderLegend() {
+  const lg = document.getElementById("legend");
+  if (view === "optical") lg.replaceChildren(
+    ...Object.entries(CROPS).map(([ph, c]) => el("span", {}, el("i", { style: `background:${c.color}` }), `${c.crop} · ${ph}`)),
+    el("span", {}, el("i", { style: "background:var(--soil)" }), "Bare soil · not done"),
+    el("span", {}, el("i", { style: "outline:2px dashed var(--bad);outline-offset:-2px" }), "Past day with open tasks"));
+  else lg.replaceChildren(
+    el("span", {}, el("i", { style: "background:linear-gradient(90deg,#242424,#d9d9d9)" }), "Brighter backscatter = more of that day done"),
+    el("span", {}, el("i", { style: "outline:2px dashed var(--bad);outline-offset:-2px" }), "Past day with open tasks"),
+    el("span", {}, "Speckle is part of the look, not your data"));
+}
+function hit(mx, my) {
+  if (!geo) return -1;
+  for (let i = 0; i < geo.parcels.length; i++) {
+    const p = geo.parcels[i].poly; let inside = false;
+    for (let a = 0, b = p.length - 1; a < p.length; b = a++) { if ((p[a][1] > my) !== (p[b][1] > my) && mx < (p[b][0] - p[a][0]) * (my - p[a][1]) / (p[b][1] - p[a][1]) + p[a][0]) inside = !inside; }
+    if (inside) return i;
+  }
+  return -1;
+}
+cv.addEventListener("mousemove", e => {
+  const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, i = hit(mx, my);
+  if (i < 0) { tip.hidden = true; return; }
+  const info = parcelInfo(i, todayIso());
+  tip.replaceChildren(el("b", { text: info.date ? `${info.label} · ${wd(info.date)} ${fmt(info.date)} · ${CROPS[info.phase].crop}` : "Prep · before 9 Dec" }), info.title, el("div", { style: "opacity:.75;margin-top:3px", text: `${info.done} of ${info.total} tasks done${info.behind ? " · overdue" : ""}` }));
+  tip.hidden = false;
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  tip.style.left = Math.min(r.width - tw - 8, Math.max(8, mx + 14)) + "px";
+  tip.style.top = (my + th + 20 > r.height ? my - th - 12 : my + 16) + "px";
+});
+cv.addEventListener("mouseleave", () => tip.hidden = true);
+cv.addEventListener("click", e => { const r = cv.getBoundingClientRect(), i = hit(e.clientX - r.left, e.clientY - r.top); if (i >= 0) { const info = parcelInfo(i, todayIso()); phaseOpen[info.phase] = true; renderSchedule(todayIso()); jumpTo(info.id); } });
+function setView(v) {
+  view = v;
+  document.getElementById("vOpt").setAttribute("aria-pressed", v === "optical");
+  document.getElementById("vSar").setAttribute("aria-pressed", v === "sar");
+  try { localStorage.setItem("igarss27-view", v); } catch {}
+  drawMap(true);
+}
+document.getElementById("vOpt").onclick = () => setView("optical");
+document.getElementById("vSar").onclick = () => setView("sar");
+try { const v = localStorage.getItem("igarss27-view"); if (v === "sar" || v === "optical") view = v; } catch {}
+document.getElementById("vOpt").setAttribute("aria-pressed", view === "optical");
+document.getElementById("vSar").setAttribute("aria-pressed", view === "sar");
+
+/* ---------- Today ---------- */
 function renderToday(today) {
-  const box = document.getElementById("today");
-  const behind = behindCount(today);
-  const status = behind === 0
-    ? el("span", { class: "status ok", text: today < START ? "Prep window" : "On track" })
-    : el("span", { class: "status late", text: `Behind by ${behind} task${behind > 1 ? "s" : ""}` });
+  const box = document.getElementById("today"), behind = behindCount(today), s = streak();
+  const badges = el("div", { class: "badges" },
+    behind === 0 ? el("span", { class: "status ok", text: today < START ? "Prep window" : "On track" }) : el("span", { class: "status late", text: `Behind by ${behind} task${behind > 1 ? "s" : ""}` }),
+    el("span", { class: "status info", text: s ? `${s}-day streak` : "No streak yet" }));
+  const lateDays = DAYS.filter(x => x.date < today && dayProgress(x) < x.tasks.length);
+  const lateBox = lateDays.length ? el("div", { class: "late-box" },
+    el("div", { class: "eyebrow", style: "color:var(--bad)", text: "Still open from earlier days" }),
+    el("ul", { class: "tasks" }, lateDays.flatMap(x => x.tasks.map((t, i) => isDone(tid(x.date, i)) ? null : taskItem(tid(x.date, i), `${fmt(x.date)} · ${t}`))))) : null;
 
   if (today < START) {
-    const done = PREP.tasks.filter((_, i) => isDone(tid("prep", i))).length;
     box.replaceChildren(
-      el("div", { class: "eyebrow", text: `Today · ${fmt(today)} · ${PREP.range}` }),
-      el("h2", { text: "Before you start: lead-time tasks" }),
-      status,
-      el("p", { class: "sub", style: "margin:0", text: `These take days to come through, so do them before 9 Dec. ${done} of ${PREP.tasks.length} done.` }),
-      el("ul", { class: "tasks" }, PREP.tasks.map((t, i) => taskItem(tid("prep", i), t)))
-    );
+      el("div", { class: "eyebrow", text: `Today · ${wd(today)} ${fmt(today)} · prep window` }),
+      el("h2", { text: "Clear the lead-time tasks" }), badges,
+      el("p", { class: "tipnote" }, el("b", { text: "Field note. " }), CROPS.Prep.tip),
+      el("ul", { class: "tasks" }, PREP.tasks.map((t, i) => taskItem(tid("prep", i), t))),
+      el("p", { class: "small", text: `Day 1 is ${wd(START)} ${fmt(START)}: ${DAYS[0].title.toLowerCase()}.` }));
     return;
   }
   const d = DAYS.find(x => x.date === today);
-  if (!d) {
-    box.replaceChildren(el("div", { class: "eyebrow", text: fmt(today) }), el("h2", { text: "The sprint is over" }), el("p", { class: "sub", style: "margin:0", text: "Acceptance notices go out on 12 March 2027." }));
-    return;
-  }
-  const late = DAYS.filter(x => x.date < today && dayProgress(x) < x.tasks.length);
+  if (!d) { box.replaceChildren(el("div", { class: "eyebrow", text: fmt(today) }), el("h2", { text: "The sprint is over" }), el("p", { class: "muted", text: "Acceptance notices go out on 12 March 2027." })); return; }
+  const next = DAYS.find(x => x.date > today);
   box.replaceChildren(
-    el("div", { class: "eyebrow", text: `Today · ${wd(today)} ${fmt(today)} · ${d.phase}` }),
-    el("h2", { text: d.title }),
-    status,
+    el("div", { class: "eyebrow", text: `Today · D${d.n} · ${wd(today)} ${fmt(today)} · ${d.phase}` }),
+    el("h2", { text: d.title }), badges,
     el("ul", { class: "tasks" }, d.tasks.map((t, i) => taskItem(tid(d.date, i), t))),
-    late.length ? el("div", { style: "display:grid;gap:8px;border-top:1px dashed var(--line);padding-top:12px" },
-      el("div", { class: "eyebrow", style: "color:var(--bad)", text: "Still open from earlier days" }),
-      el("ul", { class: "tasks" }, late.flatMap(x => x.tasks.map((t, i) => isDone(tid(x.date, i)) ? null : taskItem(tid(x.date, i), `${fmt(x.date)} · ${t}`))))
-    ) : null
-  );
+    el("p", { class: "tipnote" }, el("b", { text: "Field note. " }), CROPS[d.phase].tip),
+    lateBox,
+    next ? el("p", { class: "small", text: `Tomorrow: ${next.title}.` }) : null);
 }
 
+/* ---------- Gates ---------- */
 function renderGates(today) {
-  document.getElementById("gates").replaceChildren(...GATES.map(([date, name, what]) => {
+  const nextIdx = GATES.findIndex(g => g[0] >= today);
+  document.getElementById("gates").replaceChildren(...GATES.map(([date, name, what], i) => {
     const n = daysBetween(today, date);
-    return el("div", { class: "gate" + (n < 0 ? " past" : "") },
+    return el("div", { class: "gate" + (n < 0 ? " past" : "") + (i === nextIdx ? " next" : "") },
       el("span", { class: "d", text: fmt(date) }),
       el("div", {}, el("b", { text: name }), el("small", { text: what })),
-      el("span", { class: "left", text: n < 0 ? "passed" : n === 0 ? "today" : `${n}d` }));
+      el("span", { class: "left", text: n < 0 ? "passed" : n === 0 ? "today" : `${n} d` }));
   }));
 }
 
-function renderSchedule(today) {
-  const total = DAYS.reduce((s, d) => s + d.tasks.length, 0) + PREP.tasks.length;
-  const done = Object.keys(state.done).length;
-  document.getElementById("overall").textContent = `${done} of ${total} tasks done · ${Math.round(done / total * 100)}%`;
+/* ---------- Progress signature ---------- */
+function renderChart(today) {
+  const N = daysBetween(PREP_START, END) + 1, W = 760, H = 250, L = 40, R = 18, T = 30, B = 30;
+  const X = i => L + i / (N - 1) * (W - L - R), Y = v => H - B - v / TOTAL * (H - T - B);
+  const dates = Array.from({ length: N }, (_, i) => addDays(PREP_START, i));
+  const planDate = {};
+  PREP.tasks.forEach((_, i) => planDate[tid("prep", i)] = PREP_DUE);
+  DAYS.forEach(d => d.tasks.forEach((_, i) => planDate[tid(d.date, i)] = d.date));
+  const prepDays = daysBetween(PREP_START, PREP_DUE) + 1;
+  const planned = dates.map((dt, i) => Math.min(PREP.tasks.length, (i + 1) / prepDays * PREP.tasks.length) + DAYS.filter(d => d.date <= dt).reduce((s, d) => s + d.tasks.length, 0));
+  const doneAt = Object.entries(state.done).map(([id, v]) => typeof v === "string" ? v : (planDate[id] || today));
+  const tIdx = Math.max(0, Math.min(N - 1, daysBetween(PREP_START, today)));
+  const actual = dates.slice(0, tIdx + 1).map(dt => doneAt.filter(v => v <= dt).length);
 
-  const prepBlock = el("div", { class: "phase" },
-    el("div", { class: "phase-h" }, el("h3", { text: "Prep" }), el("span", { class: "mono", text: PREP.range })),
-    el("div", { class: "day" }, el("div", { class: "when" }, el("span", { class: "dt", text: "Before" }), el("span", { class: "dw", text: "9 Dec" })),
-      el("div", { class: "body" }, el("div", { class: "title", text: PREP.title }), el("ul", { class: "tasks" }, PREP.tasks.map((t, i) => taskItem(tid("prep", i), t))))));
+  let planPath = ""; planned.forEach((v, i) => { planPath += (i ? ` H${X(i).toFixed(1)} V${Y(v).toFixed(1)}` : `M${X(0).toFixed(1)} ${Y(v).toFixed(1)}`); });
+  const actLine = actual.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(" ");
+  const actArea = `${actLine} L${X(actual.length - 1).toFixed(1)} ${Y(0)} L${X(0)} ${Y(0)} Z`;
+  const grid = [0, .25, .5, .75, 1].map(f => { const v = Math.round(TOTAL * f); return `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`; }).join("");
+  const xl = [["2026-11-28", "28 Nov"], ["2026-12-09", "9 Dec"], ["2026-12-20", "20 Dec"], ["2027-01-01", "1 Jan"], ["2027-01-11", "11 Jan"]]
+    .map(([d, t], k, a) => `<text x="${X(daysBetween(PREP_START, d))}" y="${H - 8}" text-anchor="${k === 0 ? "start" : k === a.length - 1 ? "end" : "middle"}">${t}</text>`).join("");
+  const gates = GATES.map(([d, , , short]) => { const gx = X(daysBetween(PREP_START, d)); return `<line x1="${gx}" x2="${gx}" y1="${T - 6}" y2="${H - B}" stroke="var(--warn)" stroke-opacity=".35" stroke-dasharray="2 3"/><text x="${gx}" y="${T - 12}" text-anchor="middle" style="fill:var(--warn)">${short}</text>`; }).join("");
+  const tx = X(tIdx), last = actual[actual.length - 1], ex = X(actual.length - 1), ey = Y(last);
+  document.getElementById("chart").innerHTML =
+    `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Progress: ${last} of ${TOTAL} tasks done, plan expects ${Math.floor(planned[tIdx])} by today.">
+      ${grid}${gates}
+      <path d="${actArea}" fill="var(--accent)" fill-opacity=".16"/>
+      <path d="${planPath}" fill="none" stroke="var(--fg)" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <path d="${actLine}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>
+      <line x1="${tx}" x2="${tx}" y1="${T}" y2="${H - B}" stroke="var(--fg)" stroke-opacity=".4"/>
+      <circle cx="${ex}" cy="${ey}" r="5" fill="var(--accent)" stroke="var(--bg)" stroke-width="2"/>
+      <text x="${ex + (ex > W - 120 ? -10 : 10)}" y="${ey - 10}" text-anchor="${ex > W - 120 ? "end" : "start"}" style="fill:var(--fg);font-weight:600">${last} done · plan ${Math.floor(planned[tIdx])}</text>
+      ${xl}
+    </svg>`;
 
-  const blocks = PHASES.map(p => {
-    const days = DAYS.filter(d => d.phase === p.name);
-    const pd = days.reduce((s, d) => s + dayProgress(d), 0), pt = days.reduce((s, d) => s + d.tasks.length, 0);
-    return el("div", { class: "phase" },
-      el("div", { class: "phase-h" }, el("h3", { text: p.name }), el("span", { class: "mono", text: `${fmt(days[0].date)} – ${fmt(days.at(-1).date)} · ${pd}/${pt}` })),
-      days.map(d => {
-        const prog = dayProgress(d);
-        const chips = [];
-        if (d.date === today) chips.push(el("span", { class: "chip tdy", text: "Today" }));
-        if (d.kind === "gate") chips.push(el("span", { class: "chip gate", text: "Milestone" }));
-        if (d.date < today && prog < d.tasks.length) chips.push(el("span", { class: "chip late", text: "Open" }));
-        const noteOpen = openNotes.has(d.date) || !!state.notes[d.date];
-        const ta = el("textarea", { id: "note-" + d.date, placeholder: "What happened today, blockers, numbers to remember", "aria-label": `Notes for ${fmt(d.date)}`,
-          onchange: e => { const v = e.target.value.trim(); if (v) state.notes[d.date] = v; else delete state.notes[d.date]; save(); } });
-        ta.value = state.notes[d.date] || "";
-        ta.hidden = !noteOpen;
-        const btn = el("button", { class: "note-btn", type: "button", text: noteOpen ? "Notes" : "Add a note",
-          onclick: () => { openNotes.add(d.date); ta.hidden = false; btn.hidden = true; ta.focus(); } });
-        btn.hidden = noteOpen;
-        return el("div", { class: "day" + (d.date === today ? " is-today" : ""), id: "day-" + d.date },
-          el("div", { class: "when" }, el("span", { class: "dt", text: fmt(d.date) }), el("span", { class: "dw", text: wd(d.date) }), chips),
-          el("div", { class: "body" }, el("div", { class: "title", text: d.title }), el("ul", { class: "tasks" }, d.tasks.map((t, i) => taskItem(tid(d.date, i), t))), btn, ta));
-      }));
-  });
-  document.getElementById("schedule").replaceChildren(prepBlock, ...blocks);
+  const mins = Object.values(state.focus).reduce((s, v) => s + v, 0), done = Object.keys(state.done).length;
+  document.getElementById("stats").replaceChildren(
+    el("div", { class: "stat" }, el("div", { class: "v", text: `${streak()}` }), el("div", { class: "k", text: "day streak" })),
+    el("div", { class: "stat" }, el("div", { class: "v", text: `${Math.round(done / TOTAL * 100)}%` }), el("div", { class: "k", text: `${done}/${TOTAL} tasks` })),
+    el("div", { class: "stat" }, el("div", { class: "v", text: mins >= 60 ? `${(mins / 60).toFixed(1)} h` : `${mins} m` }), el("div", { class: "k", text: "focus logged" })));
 }
 
+/* ---------- Schedule ---------- */
+function phaseBlock(name, range, rows, done, total) {
+  const c = CROPS[name], complete = done === total;
+  const det = el("details", { class: "phase" });
+  det.open = name in phaseOpen ? phaseOpen[name] : !complete;
+  det.addEventListener("toggle", () => phaseOpen[name] = det.open);
+  const bar = el("span", { class: "bar" }, el("span", { style: `width:${Math.round(done / total * 100)}%` }));
+  bar.style.setProperty("--c", c.color);
+  det.append(el("summary", {},
+    el("span", { class: "caret", "aria-hidden": "true" }),
+    el("h3", { text: name }),
+    el("span", { class: "crop" }, el("i", { style: `background:${c.color}` }), c.crop),
+    el("span", { class: "meta" }, `${range} · ${done}/${total}`, bar)), ...[].concat(rows));
+  return det;
+}
+function dayRow(d, today) {
+  const prog = dayProgress(d), chips = [];
+  if (d.date === today) chips.push(el("span", { class: "chip tdy", text: "Today" }));
+  if (d.kind === "gate") chips.push(el("span", { class: "chip gate", text: "Milestone" }));
+  if (d.date < today && prog < d.tasks.length) chips.push(el("span", { class: "chip late", text: "Open" }));
+  const noteOpen = openNotes.has(d.date) || !!state.notes[d.date];
+  const ta = el("textarea", { id: "note-" + d.date, placeholder: "What happened, blockers, numbers to remember", "aria-label": `Notes for ${fmt(d.date)}`,
+    onchange: e => { const v = e.target.value.trim(); if (v) state.notes[d.date] = v; else delete state.notes[d.date]; save(); } });
+  ta.value = state.notes[d.date] || ""; ta.hidden = !noteOpen;
+  const btn = el("button", { class: "note-btn", type: "button", text: "Add a note", onclick: () => { openNotes.add(d.date); ta.hidden = false; btn.hidden = true; ta.focus(); } });
+  btn.hidden = noteOpen;
+  return el("div", { class: "day" + (d.date === today ? " is-today" : ""), id: "day-" + d.date },
+    el("div", { class: "when" }, el("span", { class: "dn", text: "D" + d.n }), el("span", { class: "dt", text: fmt(d.date) }), el("span", { class: "dw", text: wd(d.date) }), el("div", { class: "chips" }, chips)),
+    el("div", { class: "body" }, el("div", { class: "title", text: d.title }), el("ul", { class: "tasks" }, d.tasks.map((t, i) => taskItem(tid(d.date, i), t))), btn, ta));
+}
+function renderSchedule(today) {
+  const done = Object.keys(state.done).length;
+  document.getElementById("overall").textContent = `${done} of ${TOTAL} tasks done · ${Math.round(done / TOTAL * 100)}%`;
+  const prepRow = el("div", { class: "day", id: "day-prep" },
+    el("div", { class: "when" }, el("span", { class: "dn", text: "PREP" }), el("span", { class: "dt", text: "by 8 Dec" })),
+    el("div", { class: "body" }, el("div", { class: "title", text: PREP.title }), el("ul", { class: "tasks" }, PREP.tasks.map((t, i) => taskItem(tid("prep", i), t)))));
+  const blocks = [phaseBlock("Prep", PREP.range, prepRow, prepProgress(), PREP.tasks.length)];
+  PHASES.forEach(p => {
+    const days = DAYS.filter(d => d.phase === p.name);
+    blocks.push(phaseBlock(p.name, `${fmt(days[0].date)} – ${fmt(days.at(-1).date)}`, days.map(d => dayRow(d, today)),
+      days.reduce((s, d) => s + dayProgress(d), 0), days.reduce((s, d) => s + d.tasks.length, 0)));
+  });
+  document.getElementById("schedule").replaceChildren(...blocks);
+}
+
+/* ---------- Calendar links ---------- */
+function gcal(text, dates, details, recur) {
+  let u = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(text)}&dates=${dates}&details=${encodeURIComponent(details)}`;
+  if (recur) u += `&recur=${encodeURIComponent(recur)}`;
+  return u;
+}
+function renderCal() {
+  const icon = () => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 16 16"); s.setAttribute("aria-hidden", "true"); s.innerHTML = '<rect x="1.5" y="2.5" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 6h13M5 1v3M11 1v3M8 8.5v4M6 10.5h4" stroke="currentColor" stroke-width="1.4" fill="none"/>'; return s; };
+  const compact = s => s.replaceAll("-", "");
+  const links = [el("a", { class: "main", target: "_blank", rel: "noopener",
+    href: gcal("IGARSS sprint check-in", "20261209T090000/20261209T091500", `Open the sprint page and do today's tasks: ${PAGE_URL}`, "RRULE:FREQ=DAILY;UNTIL=20270111") },
+    icon(), "Daily 9:00 check-in, 9 Dec – 11 Jan")];
+  links.push(el("a", { target: "_blank", rel: "noopener", href: gcal("IGARSS prep: request EnMAP access", "20261130T090000/20261130T093000", `Lead-time tasks before day 1: ${PAGE_URL}`) }, icon(), "Prep reminder, 30 Nov"));
+  GATES.forEach(([d, name, what]) => links.push(el("a", { target: "_blank", rel: "noopener",
+    href: gcal(`IGARSS ${name}`, `${compact(d)}/${compact(addDays(d, 1))}`, `${what}. ${PAGE_URL}`) }, icon(), `${name}, ${fmt(d)}`)));
+  document.getElementById("cal").replaceChildren(...links);
+}
+
+/* ---------- Focus timer ---------- */
+const F_KEY = "igarss27-focus", CIRC = 2 * Math.PI * 52;
+let fDur = 50 * 60000, fLeft = fDur, fEnd = null, fTimer = null, audio = null;
+const fmtMs = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${pad(Math.floor(s / 60))}:${pad(s % 60)}`; };
+function fPersist() { try { localStorage.setItem(F_KEY, JSON.stringify({ fDur, fLeft, fEnd })); } catch {} }
+function fDraw(msg) {
+  const left = fEnd ? fEnd - Date.now() : fLeft, frac = 1 - left / fDur;
+  document.getElementById("fT").textContent = fmtMs(left);
+  document.getElementById("fS").textContent = msg || (fEnd ? "acquiring" : left < fDur ? "paused" : "ready");
+  document.getElementById("fProg").setAttribute("stroke-dashoffset", (CIRC * frac).toFixed(2));
+  const a = frac * 2 * Math.PI, sat = document.getElementById("fSat");
+  sat.setAttribute("cx", (60 + 52 * Math.cos(a)).toFixed(2)); sat.setAttribute("cy", (60 + 52 * Math.sin(a)).toFixed(2));
+  document.getElementById("fGo").textContent = fEnd ? "Pause" : left < fDur ? "Resume" : "Start";
+  document.getElementById("f25").setAttribute("aria-pressed", fDur === 25 * 60000);
+  document.getElementById("f50").setAttribute("aria-pressed", fDur === 50 * 60000);
+  const m = state.focus[todayIso()] || 0;
+  document.getElementById("fLog").textContent = m ? `${m} min of focus logged today.` : "No focus time logged today.";
+}
+function beep() { try { if (!audio) return; [0, .25, .5].forEach(t => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.0001, audio.currentTime + t); g.gain.exponentialRampToValueAtTime(.2, audio.currentTime + t + .02); g.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + t + .2); o.connect(g).connect(audio.destination); o.start(audio.currentTime + t); o.stop(audio.currentTime + t + .22); }); } catch {} }
+function fComplete() {
+  clearInterval(fTimer); fTimer = null; fEnd = null; fLeft = fDur;
+  const d = todayIso(); state.focus[d] = (state.focus[d] || 0) + Math.round(fDur / 60000);
+  fPersist(); save(); beep(); fDraw("pass complete"); renderChart(todayIso());
+}
+function fTick() { if (fEnd && fEnd - Date.now() <= 0) fComplete(); else fDraw(); }
+function fRun() { clearInterval(fTimer); fTimer = setInterval(fTick, 500); fTick(); }
+document.getElementById("fGo").onclick = () => {
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume?.(); } catch {}
+  if (fEnd) { fLeft = fEnd - Date.now(); fEnd = null; clearInterval(fTimer); fDraw(); }
+  else { fEnd = Date.now() + fLeft; fRun(); }
+  fPersist();
+};
+document.getElementById("fReset").onclick = () => { clearInterval(fTimer); fEnd = null; fLeft = fDur; fPersist(); fDraw(); };
+const setDur = m => { if (fEnd) return; fDur = m * 60000; fLeft = fDur; fPersist(); fDraw(); };
+document.getElementById("f25").onclick = () => setDur(25);
+document.getElementById("f50").onclick = () => setDur(50);
+try { const f = JSON.parse(localStorage.getItem(F_KEY) || "null"); if (f && f.fDur) { fDur = f.fDur; fLeft = f.fLeft ?? f.fDur; fEnd = f.fEnd; } } catch {}
+
+/* ---------- Render + persistence ---------- */
 function render() {
   const today = todayIso();
-  renderHero(today); renderToday(today); renderGates(today); renderSchedule(today);
+  renderHero(today); renderToday(today); renderGates(today); renderChart(today); renderSchedule(today); drawMap(false); fDraw();
 }
-
-/* Persistence: account storage when available, this browser otherwise. */
-const LS_KEY = "igarss27-sprint";
-let db = null, ref = null, writing = false, again = false;
-const sync = t => document.getElementById("sync").textContent = t;
-try { const c = JSON.parse(localStorage.getItem(LS_KEY) || "null"); if (c && c.done) state = { done: c.done, notes: c.notes || {} }; } catch {}
+const LS_KEY = "igarss-sprint";
+let ref = null, writing = false, again = false;
+function sync(t, cls) { const s = document.getElementById("sync"); s.textContent = t; s.className = "sync" + (cls ? " " + cls : ""); }
+try { const c = JSON.parse(localStorage.getItem(LS_KEY) || "null"); if (c && c.done) state = { done: c.done, notes: c.notes || {}, focus: c.focus || {} }; } catch {}
 
 async function save() {
   try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch {}
-  if (!ref) { sync("Saved in this browser only"); return; }
+  if (!ref) { sync("Saved in this browser only", "warn"); return; }
   if (writing) { again = true; return; }
-  writing = true; sync("Saving…");
-  try { await ref.set({ done: state.done, notes: state.notes, updatedAt: new Date().toISOString() }); sync("Saved to your account"); }
-  catch (e) { sync(e?.code === "invalid_argument" ? "Read-only: you can view progress but not change it" : "Could not save to your account. Saved in this browser."); }
+  writing = true; sync("Saving");
+  try { await ref.set({ done: state.done, notes: state.notes, focus: state.focus, updatedAt: new Date().toISOString() }); sync("Saved to your account", "ok"); }
+  catch (e) { sync(e?.code === "invalid_argument" ? "View only: changes are not saved" : "Couldn't reach your account. Saved in this browser.", "warn"); }
   writing = false;
   if (again) { again = false; save(); }
 }
 
+renderCal();
 render();
-sync("Saved in this browser only");
+drawMap(true);
+if (fEnd) fRun();
+sync("Saved in this browser only", "warn");
+new ResizeObserver(() => { if (geo && Math.round(mapBox.clientWidth) !== geo.w) drawMap(false); }).observe(mapBox);
+matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => drawMap(false));
+new MutationObserver(() => drawMap(false)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+document.fonts?.ready?.then(() => drawMap(false));
 
 (async () => {
+  let db = null;
   try { db = await window.claude?.use?.("db"); } catch { db = null; }
   if (!db) return;
   ref = db.doc("progress/main");
-  sync("Connecting to your account…");
-  const timer = setTimeout(() => sync("Your account storage isn't answering yet. Changes are kept in this browser."), 10000);
+  sync("Connecting to your account");
+  const timer = setTimeout(() => sync("Your account isn't answering yet. Changes are kept in this browser.", "warn"), 10000);
   let first = true;
   ref.onSnapshot(snap => {
     if (!snap.metadata.fromCache) clearTimeout(timer);
     if (snap.metadata.hasPendingWrites) return;
     const data = snap.data();
     if (data && data.done) {
-      state = { done: { ...data.done }, notes: { ...(data.notes || {}) } };
+      state = { done: { ...data.done }, notes: { ...(data.notes || {}) }, focus: { ...(data.focus || {}) } };
       try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch {}
       if (document.activeElement?.tagName !== "TEXTAREA") render();
-    } else if (first && Object.keys(state.done).length) {
+    } else if (first && (Object.keys(state.done).length || Object.keys(state.focus).length)) {
       save(); // carry progress made in this browser into the account
     }
-    if (!snap.metadata.fromCache) sync("Saved to your account");
+    if (!snap.metadata.fromCache) sync("Saved to your account", "ok");
     first = false;
-  }, () => { clearTimeout(timer); ref = null; sync("Account storage stopped. Changes are kept in this browser."); });
+  }, () => { clearTimeout(timer); ref = null; sync("Account storage stopped. Changes are kept in this browser.", "warn"); });
 })();
 
-setInterval(() => { if (document.activeElement?.tagName !== "TEXTAREA") render(); }, 60000);
+let lastDay = todayIso();
+setInterval(() => { const t = todayIso(); if (t !== lastDay && document.activeElement?.tagName !== "TEXTAREA") { lastDay = t; render(); } else renderHero(t); }, 60000);
 </script>
