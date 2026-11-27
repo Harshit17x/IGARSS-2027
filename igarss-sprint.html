@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>IGARSS 2027 Sprint</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,6 +45,7 @@
   color-scheme: light;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body {
   background: var(--bg); color: var(--fg); font: 15px/1.55 var(--body);
   padding-left: max(16px, env(safe-area-inset-left, 0px));
@@ -189,14 +195,88 @@ textarea { width: 100%; min-height: 66px; resize: vertical; font: 14px/1.45 var(
 .cal-links a.main { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
 .cal-links svg { width: 16px; height: 16px; flex: none; }
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 12.5px; }
+.top-r { display: flex; align-items: center; gap: 12px; }
+.btn.sm { padding: 5px 10px; font-size: 12px; }
+
+/* Lock screen: radar ground station */
+.lock { position: fixed; inset: 0; z-index: 50; overflow-y: auto; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 32%, color-mix(in srgb, var(--accent) 11%, var(--bg)), var(--bg) 62%);
+  padding: max(24px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  transition: opacity .5s ease; }
+.lock.out { opacity: 0; pointer-events: none; }
+.lock-card { width: min(400px, 100%); display: grid; gap: 16px; justify-items: center; text-align: center; }
+.lock h1 { font-size: clamp(26px, 6vw, 34px); font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
+.lock-sub { color: var(--muted); max-width: 40ch; }
+.scope { position: relative; width: min(230px, 60vw); aspect-ratio: 1; max-width: 100%; }
+.scope svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.sweep { position: absolute; inset: 2%; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 285deg, color-mix(in srgb, var(--accent) 50%, transparent) 360deg); animation: spin 4s linear infinite; }
+.ring { fill: none; stroke: var(--line); stroke-width: 1; transition: stroke .3s; }
+.blip { fill: var(--accent); opacity: .15; animation: blip 4s ease-out infinite; }
+.sat { fill: var(--fg); }
+.orbit { transform-origin: 100px 100px; animation: spin 26s linear infinite; }
+.scope-c { position: absolute; inset: 0; display: grid; place-content: center; pointer-events: none; }
+.scope-c span { font: 600 13px var(--mono); background: var(--bg); color: var(--fg); padding: 4px 8px; border-radius: 999px; border: 1px solid var(--line); }
+.acquired .ring { stroke: var(--accent); }
+.acquired .sweep { animation-duration: .7s; }
+.acquired .blip { opacity: 1; animation: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes blip { 0%, 100% { opacity: .15; } 8% { opacity: 1; } }
+.lock form { display: grid; gap: 10px; width: 100%; justify-items: stretch; }
+.lock input[type="password"] { width: 100%; font: 500 18px var(--mono); letter-spacing: .25em; text-align: center; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); }
+.lock input[type="password"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bands { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; height: 30px; }
+.bands i { border-radius: 3px; background: var(--c); opacity: .14; transition: opacity .18s, transform .18s; }
+.bands i.on { opacity: 1; transform: scaleY(1.08); }
+.bands.bad i { background: var(--bad); opacity: .75; }
+.band-scale { display: flex; justify-content: space-between; font: 400 10.5px var(--mono); color: var(--muted); margin-top: -4px; }
+.lock .btn.primary { padding: 11px 14px; font-size: 15px; }
+.lock .btn:disabled { opacity: .5; cursor: wait; }
+.lock-msg { min-height: 1.4em; font-size: 13.5px; color: var(--muted); }
+.lock-msg.bad { color: var(--bad); }
+.lock-msg.ok { color: var(--accent); font-weight: 600; }
+.shake { animation: shake .35s; }
+@keyframes shake { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+@media (prefers-reduced-motion: reduce) { .sweep, .orbit, .blip, .shake { animation: none; } .blip { opacity: .6; } }
 </style>
 </head>
 <body>
 
-<div class="wrap">
+<div class="lock" id="lock">
+  <div class="lock-card" id="lockCard">
+    <div class="eyebrow">Ground station 27-A · secure downlink</div>
+    <div class="scope" aria-hidden="true">
+      <div class="sweep"></div>
+      <svg viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="96" class="ring"></circle>
+        <circle cx="100" cy="100" r="70" class="ring"></circle>
+        <circle cx="100" cy="100" r="44" class="ring"></circle>
+        <path d="M100 4V196M4 100H196" class="ring"></path>
+        <circle cx="134" cy="62" r="3.5" class="blip"></circle>
+        <circle cx="56" cy="124" r="3" class="blip" style="animation-delay:1.3s"></circle>
+        <circle cx="142" cy="140" r="2.5" class="blip" style="animation-delay:2.6s"></circle>
+        <g class="orbit"><circle cx="100" cy="4" r="5" class="sat"></circle></g>
+      </svg>
+      <div class="scope-c"><span id="lockT">T–</span></div>
+    </div>
+    <h1 id="lockH">Contacting ground station</h1>
+    <p class="lock-sub" id="lockSub">Checking for your passcode.</p>
+    <form id="lockForm">
+      <input type="text" name="username" value="igarss-sprint" autocomplete="username" hidden>
+      <label for="lockIn" class="eyebrow">Passcode</label>
+      <input id="lockIn" name="password" type="password" autocomplete="current-password" disabled>
+      <div class="bands" id="bands" aria-hidden="true"></div>
+      <div class="band-scale" aria-hidden="true"><span>400 nm</span><span>one band per character</span><span>2500 nm</span></div>
+      <button class="btn primary" id="lockGo" type="submit" disabled>Wait</button>
+      <button class="note-btn" id="lockCancel" type="button" style="justify-self:center" hidden>Cancel</button>
+      <p class="lock-msg" id="lockMsg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</div>
+
+<div class="wrap" hidden>
   <div class="top">
     <span class="eyebrow">IGARSS 2027 · Reykjavík · 11–16 July 2027</span>
-    <span class="sync" id="sync">Loading your progress</span>
+    <span class="top-r"><span class="sync" id="sync">Loading your progress</span><button type="button" class="btn sm" id="lockBtn">Lock</button></span>
   </div>
 
   <header class="hero">
@@ -286,13 +366,13 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10
 
   <footer>
     <span>Submit at <a href="https://2027.ieeeigarss.org/papers.php" target="_blank" rel="noopener">2027.ieeeigarss.org/papers.php</a></span>
-    <span>Deadline 11 Jan 2027, 11:59 PM AoE · notification 12 Mar 2027</span>
+    <span>Deadline 11 Jan 2027, 11:59 PM AoE · notification 12 Mar 2027 · <button type="button" class="note-btn" id="changePass">Change passcode</button></span>
   </footer>
 </div>
 
 <script>
 /* ---------- Plan ---------- */
-const PAGE_URL = location.href.startsWith("http") ? location.href.split(/[?#]/)[0] : "https://harshit17x.github.io/IGRASS-2027/";
+const PAGE_URL = location.hostname.endsWith("github.io") ? location.href.split(/[?#]/)[0] : "https://claude.ai/artifact/JdbZxSuoxBJt2CgcXr72wE";
 const PREP = { title: "Lead-time prep", range: "28 Nov – 8 Dec", tasks: [
   "Register for EnMAP data access (EOWEB GeoPortal) and submit the data request",
   "Sign up for Google Earth Engine",
@@ -818,6 +898,129 @@ document.fonts?.ready?.then(() => drawMap(false));
 
 let lastDay = todayIso();
 setInterval(() => { const t = todayIso(); if (t !== lastDay && document.activeElement?.tagName !== "TEXTAREA") { lastDay = t; render(); } else renderHero(t); }, 60000);
+
+/* ---------- Passcode lock ----------
+   claude.ai: a salted PBKDF2 hash lives in the viewer's private store (data/users/<id>/lock).
+   GitHub Pages: the deploy encrypts this whole page (tools/encrypt-page.mjs) and its gate sets
+   window.__SPRINT_UNLOCKED, so this inner lock stands aside. */
+const app = document.querySelector(".wrap"), lockEl = document.getElementById("lock"), lockIn = document.getElementById("lockIn"),
+  lockMsg = document.getElementById("lockMsg"), lockGo = document.getElementById("lockGo"), bandsEl = document.getElementById("bands");
+const lk = { mode: "loading", rec: null, pending: null, fails: 0, until: 0, ref: null };
+const LOCK_COPY = {
+  loading: ["Contacting ground station", "Checking for your passcode.", "Wait"],
+  set: ["Set your passcode", "Pick 6 or more characters. You'll type it each time you open this page. If you forget it, ask Claude in a chat to reset this page's lock.", "Next"],
+  confirm: ["Type it again", "Same passcode once more, to make sure.", "Set passcode"],
+  enter: ["Authenticate to open your sprint", "Your plan, progress and notes are on the other side.", "Unlock"],
+  "change-current": ["Change passcode", "First, your current passcode.", "Next"],
+  "change-new": ["Pick a new passcode", "6 or more characters.", "Next"],
+  "change-confirm": ["Type the new one again", "Same passcode once more.", "Save new passcode"]
+};
+function bandColor(t) {
+  const wl = 400 + t * 2100;
+  if (wl <= 700) return `hsl(${Math.round(270 - ((wl - 400) / 300) * 270)} 78% 52%)`;
+  const u = (wl - 700) / 1800;
+  return `hsl(${Math.round(8 + u * 32)} ${Math.round(70 - u * 30)}% ${Math.round(46 - u * 6)}%)`;
+}
+bandsEl.replaceChildren(...Array.from({ length: 12 }, (_, i) => { const b = document.createElement("i"); b.style.setProperty("--c", bandColor(i / 11)); return b; }));
+document.getElementById("lockT").textContent = `T–${Math.max(0, Math.ceil((DEADLINE - Date.now()) / 864e5))} d`;
+
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function derive(pass, salt, iter) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveBits"]);
+  return b64(await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: iter, hash: "SHA-256" }, key, 256));
+}
+async function makeRecord(pass) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iter = 310000;
+  return { v: 1, iter, salt: b64(salt), hash: await derive(pass, salt, iter), setAt: new Date().toISOString() };
+}
+async function checkRec(pass, rec) {
+  const h = await derive(pass, unb64(rec.salt), rec.iter);
+  let diff = h.length ^ rec.hash.length;
+  for (let i = 0; i < Math.min(h.length, rec.hash.length); i++) diff |= h.charCodeAt(i) ^ rec.hash.charCodeAt(i);
+  return diff === 0;
+}
+function lightBands() {
+  const n = lockIn.value.length;
+  [...bandsEl.children].forEach((b, i) => b.classList.toggle("on", i < n));
+  bandsEl.classList.remove("bad");
+}
+function lockMode(m, msg) {
+  lk.mode = m;
+  const [h, sub, btn] = LOCK_COPY[m];
+  document.getElementById("lockH").textContent = h;
+  document.getElementById("lockSub").textContent = sub;
+  lockGo.textContent = btn;
+  lockGo.disabled = lockIn.disabled = m === "loading";
+  lockIn.value = ""; lightBands();
+  lockIn.autocomplete = m === "enter" || m === "change-current" ? "current-password" : "new-password";
+  document.getElementById("lockCancel").hidden = !m.startsWith("change");
+  lockMsg.textContent = msg || ""; lockMsg.className = "lock-msg";
+  if (m !== "loading") lockIn.focus();
+}
+function lockFail(msg) {
+  lockMsg.textContent = msg; lockMsg.className = "lock-msg bad";
+  bandsEl.classList.add("bad");
+  const card = document.getElementById("lockCard"); card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+  lockIn.select();
+}
+function showApp() { lockEl.hidden = true; lockEl.classList.remove("out", "acquired"); app.hidden = false; drawMap(true); }
+function unlock(msg) {
+  lockMsg.textContent = msg; lockMsg.className = "lock-msg ok";
+  [...bandsEl.children].forEach(b => b.classList.add("on"));
+  lockEl.classList.add("acquired"); lockIn.value = "";
+  const rm = reduceMotion();
+  setTimeout(() => { lockEl.classList.add("out"); setTimeout(showApp, rm ? 0 : 450); }, rm ? 0 : 900);
+}
+function lockNow(mode) { tip.hidden = true; app.hidden = true; lockEl.hidden = false; lockMode(lk.rec ? mode : "set"); }
+
+lockIn.addEventListener("input", lightBands);
+document.getElementById("lockForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const v = lockIn.value, m = lk.mode;
+  if (m === "loading" || !v) return;
+  lockGo.disabled = true;
+  try {
+    if (m === "set" || m === "change-new") {
+      if (v.length < 6) lockFail("Use at least 6 characters.");
+      else { lk.pending = v; lockMode(m === "set" ? "confirm" : "change-confirm"); }
+    } else if (m === "confirm" || m === "change-confirm") {
+      if (v !== lk.pending) { lk.pending = null; lockMode(m === "confirm" ? "set" : "change-new"); lockFail("Those didn't match. Start again."); }
+      else { const rec = await makeRecord(v); await lk.ref.set(rec); lk.rec = rec; lk.pending = null; unlock(m === "confirm" ? "Passcode set" : "Passcode changed"); }
+    } else {
+      const wait = Math.ceil((lk.until - Date.now()) / 1000);
+      if (wait > 0) lockFail(`Too many tries. Wait ${wait} s.`);
+      else if (await checkRec(v, lk.rec)) { lk.fails = 0; m === "enter" ? unlock("Signal acquired") : lockMode("change-new"); }
+      else if (++lk.fails >= 5) { lk.fails = 0; lk.until = Date.now() + 30000; lockFail("Wrong passcode. Locked for 30 s."); }
+      else lockFail(`Wrong passcode. ${5 - lk.fails} more tries before a 30 s wait.`);
+    }
+  } catch { lockFail("Couldn't save or check the passcode. Try again."); }
+  lockGo.disabled = lk.mode === "loading";
+});
+document.getElementById("lockCancel").onclick = () => { lk.pending = null; showApp(); };
+document.getElementById("lockBtn").onclick = () => window.__SPRINT_UNLOCKED ? location.reload() : lockNow("enter");
+document.getElementById("changePass").onclick = () => lockNow("change-current");
+
+(async () => {
+  if (window.__SPRINT_UNLOCKED) { document.getElementById("changePass").hidden = true; showApp(); return; }
+  lockMode("loading");
+  let db = null, user = null, uid = null;
+  try { [db, user] = await Promise.all([window.claude?.use?.("db") ?? null, window.claude?.use?.("user") ?? null]); } catch {}
+  try { uid = await user?.id(); } catch {}
+  if (!db || !uid || !window.crypto?.subtle) {
+    // No private store here (a local copy of the file): nothing to keep a passcode in, so open directly.
+    document.getElementById("lockBtn").hidden = true; document.getElementById("changePass").hidden = true; showApp(); return;
+  }
+  try {
+    lk.ref = db.doc(`data/users/${uid}/lock`);
+    const s = await Promise.race([lk.ref.get(), new Promise((_, r) => setTimeout(() => r(new Error("timeout")), 10000))]);
+    lk.rec = s.exists ? s.data() : null;
+    lockMode(lk.rec ? "enter" : "set");
+  } catch {
+    document.getElementById("lockH").textContent = "Can't reach your account";
+    document.getElementById("lockSub").textContent = "Reload the page to try again.";
+  }
+})();
 </script>
 </body>
 </html>

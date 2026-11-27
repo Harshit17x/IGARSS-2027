@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>IGARSS 2027 Sprint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Gate for the public copy: the sprint page below is AES-GCM ciphertext until the right password derives its key. */
+:root {
+  --bg: #0b1210; --panel: #111b17; --fg: #e6eee8; --muted: #8ea398; --line: #22332b;
+  --accent: #7be0a5; --accent-ink: #06130d; --bad: #ff6b5e;
+  --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root { --bg: #eef1ea; --panel: #f9faf6; --fg: #142019; --muted: #5a6b61; --line: #d4dcd2; --accent: #1d7a4e; --accent-ink: #ffffff; --bad: #c0392b; color-scheme: light; }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: radial-gradient(circle at 50% 32%, color-mix(in srgb, var(--accent) 11%, var(--bg)), var(--bg) 62%) var(--bg); color: var(--fg); font: 15px/1.55 var(--body);
+  display: grid; place-items: center; overflow-y: auto;
+  padding: max(24px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.card { width: min(400px, 100%); display: grid; gap: 16px; justify-items: center; text-align: center; transition: opacity .45s; }
+.card.out { opacity: 0; }
+.eyebrow { font: 500 11.5px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+h1 { font: 800 clamp(26px, 6vw, 34px)/1.05 var(--display); letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.sub { color: var(--muted); max-width: 40ch; }
+.scope { position: relative; width: min(230px, 60vw); aspect-ratio: 1; max-width: 100%; }
+.scope svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.sweep { position: absolute; inset: 2%; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 285deg, color-mix(in srgb, var(--accent) 50%, transparent) 360deg); animation: spin 4s linear infinite; }
+.ring { fill: none; stroke: var(--line); stroke-width: 1; transition: stroke .3s; }
+.blip { fill: var(--accent); opacity: .15; animation: blip 4s ease-out infinite; }
+.sat { fill: var(--fg); }
+.orbit { transform-origin: 100px 100px; animation: spin 26s linear infinite; }
+.scope-c { position: absolute; inset: 0; display: grid; place-content: center; }
+.scope-c span { font: 600 13px var(--mono); background: var(--bg); padding: 4px 8px; border-radius: 999px; border: 1px solid var(--line); }
+.acquired .ring { stroke: var(--accent); }
+.acquired .sweep { animation-duration: .7s; }
+.acquired .blip { opacity: 1; animation: none; }
+.decoding .sweep { animation-duration: 1.2s; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes blip { 0%, 100% { opacity: .15; } 8% { opacity: 1; } }
+form { display: grid; gap: 10px; width: 100%; }
+input[type="password"] { width: 100%; font: 500 18px var(--mono); letter-spacing: .25em; text-align: center; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bands { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; height: 30px; }
+.bands i { border-radius: 3px; background: var(--c); opacity: .14; transition: opacity .18s, transform .18s; }
+.bands i.on { opacity: 1; transform: scaleY(1.08); }
+.bands.bad i { background: var(--bad); opacity: .75; }
+.scale { display: flex; justify-content: space-between; font: 400 10.5px var(--mono); color: var(--muted); margin-top: -4px; }
+button { font: 600 15px var(--body); border: 0; border-radius: 8px; padding: 11px 14px; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+button:disabled { opacity: .55; cursor: wait; }
+.msg { min-height: 1.4em; font-size: 13.5px; color: var(--muted); }
+.msg.bad { color: var(--bad); } .msg.ok { color: var(--accent); font-weight: 600; }
+.shake { animation: shake .35s; }
+@keyframes shake { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+@media (prefers-reduced-motion: reduce) { .sweep, .orbit, .blip, .shake { animation: none; } .blip { opacity: .6; } }
+</style>
+</head>
+<body>
+<main class="card" id="card">
+  <div class="eyebrow">Ground station 27-A · encrypted downlink</div>
+  <div class="scope" aria-hidden="true">
+    <div class="sweep"></div>
+    <svg viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="96" class="ring"></circle>
+      <circle cx="100" cy="100" r="70" class="ring"></circle>
+      <circle cx="100" cy="100" r="44" class="ring"></circle>
+      <path d="M100 4V196M4 100H196" class="ring"></path>
+      <circle cx="134" cy="62" r="3.5" class="blip"></circle>
+      <circle cx="56" cy="124" r="3" class="blip" style="animation-delay:1.3s"></circle>
+      <circle cx="142" cy="140" r="2.5" class="blip" style="animation-delay:2.6s"></circle>
+      <g class="orbit"><circle cx="100" cy="4" r="5" class="sat"></circle></g>
+    </svg>
+    <div class="scope-c"><span id="t">T–</span></div>
+  </div>
+  <h1>This sprint is encrypted</h1>
+  <p class="sub">Only the owner's password turns this downlink back into a plan. Without it, the page is noise.</p>
+  <form id="f">
+    <input type="text" name="username" value="igarss-sprint" autocomplete="username" hidden>
+    <label for="pw" class="eyebrow">Password</label>
+    <input id="pw" name="password" type="password" autocomplete="current-password" autofocus required>
+    <div class="bands" id="bands" aria-hidden="true"></div>
+    <div class="scale" aria-hidden="true"><span>400 nm</span><span>one band per character</span><span>2500 nm</span></div>
+    <button id="go" type="submit">Decrypt</button>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  </form>
+</main>
+<noscript><p style="text-align:center">This page needs JavaScript to decrypt.</p></noscript>
+<script>
+// Wrapped so nothing here becomes a global: the decrypted page is written into this same window.
+(() => {
+const P = __PAYLOAD__;
+const $ = id => document.getElementById(id), card = $("card"), pw = $("pw"), bands = $("bands"), msg = $("msg"), go = $("go");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+function bandColor(t) {
+  const wl = 400 + t * 2100;
+  if (wl <= 700) return `hsl(${Math.round(270 - ((wl - 400) / 300) * 270)} 78% 52%)`;
+  const u = (wl - 700) / 1800;
+  return `hsl(${Math.round(8 + u * 32)} ${Math.round(70 - u * 30)}% ${Math.round(46 - u * 6)}%)`;
+}
+bands.replaceChildren(...Array.from({ length: 12 }, (_, i) => { const b = document.createElement("i"); b.style.setProperty("--c", bandColor(i / 11)); return b; }));
+$("t").textContent = `T–${Math.max(0, Math.ceil((Date.UTC(2027, 0, 12, 11, 59) - Date.now()) / 864e5))} d`;
+const light = () => { [...bands.children].forEach((b, i) => b.classList.toggle("on", i < pw.value.length)); bands.classList.remove("bad"); };
+pw.addEventListener("input", light);
+
+async function decrypt(pass) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: unb64(P.salt), iterations: P.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(P.iv) }, key, unb64(P.ct)));
+}
+$("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!window.crypto?.subtle) { msg.textContent = "This browser can't decrypt. Open the page over https in an up-to-date browser."; msg.className = "msg bad"; return; }
+  go.disabled = true; card.classList.add("decoding"); msg.className = "msg"; msg.textContent = "Decoding downlink…";
+  let html;
+  try { html = await decrypt(pw.value); }
+  catch {
+    card.classList.remove("decoding"); go.disabled = false;
+    msg.textContent = "Wrong password. The signal stays scrambled."; msg.className = "msg bad";
+    bands.classList.add("bad"); card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake"); pw.select();
+    return;
+  }
+  card.classList.remove("decoding"); card.classList.add("acquired");
+  [...bands.children].forEach(b => b.classList.add("on"));
+  msg.textContent = "Signal acquired"; msg.className = "msg ok"; pw.value = "";
+  setTimeout(() => { card.classList.add("out"); setTimeout(() => {
+    window.__SPRINT_UNLOCKED = true;
+    document.open(); document.write(html); document.close();
+  }, reduce ? 0 : 400); }, reduce ? 0 : 800);
+});
+})();
+</script>
+</body>
+</html>

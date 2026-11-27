@@ -23,13 +23,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Prepare Pages site
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build encrypted site
+        # Only the encrypted gate is published; the plain page and plan never go to Pages.
+        env:
+          PAGE_PASSWORD: ${{ secrets.PAGE_PASSWORD }}
         run: |
           mkdir -p _site
-          cp igarss-sprint.html _site/index.html
-          cp igarss-sprint.html _site/igarss-sprint.html
-          cp IGARSS2027_plan.md _site/IGARSS2027_plan.md
-          cp README.md _site/README.md
+          node tools/encrypt-page.mjs igarss-sprint.html _site/index.html
           touch _site/.nojekyll
       - name: Setup Pages
         uses: actions/configure-pages@v5
