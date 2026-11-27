@@ -1,3 +1,8 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>IGARSS 2027 Sprint</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -185,6 +190,8 @@ textarea { width: 100%; min-height: 66px; resize: vertical; font: 14px/1.45 var(
 .cal-links svg { width: 16px; height: 16px; flex: none; }
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 12.5px; }
 </style>
+</head>
+<body>
 
 <div class="wrap">
   <div class="top">
@@ -285,7 +292,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10
 
 <script>
 /* ---------- Plan ---------- */
-const PAGE_URL = "https://claude.ai/artifact/JdbZxSuoxBJt2CgcXr72wE";
+const PAGE_URL = location.href.startsWith("http") ? location.href.split(/[?#]/)[0] : "https://harshit17x.github.io/IGRASS-2027/";
 const PREP = { title: "Lead-time prep", range: "28 Nov – 8 Dec", tasks: [
   "Register for EnMAP data access (EOWEB GeoPortal) and submit the data request",
   "Sign up for Google Earth Engine",
@@ -812,3 +819,5 @@ document.fonts?.ready?.then(() => drawMap(false));
 let lastDay = todayIso();
 setInterval(() => { const t = todayIso(); if (t !== lastDay && document.activeElement?.tagName !== "TEXTAREA") { lastDay = t; render(); } else renderHero(t); }, 60000);
 </script>
+</body>
+</html>
