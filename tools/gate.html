@@ -4,11 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#050a08">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0A0D1E">
 <title>Spectral Gate · IGARSS 2027 Sprint</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
-<style>html, body { margin: 0; height: 100%; background: #050a08; color: #eef3ef; }</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wdth,wght@75..100,400..700&family=Martian+Mono:wdth,wght@75..112.5,400..700&display=swap">
+<style>html, body { margin: 0; height: 100%; background: #05060F; color: #EDF0FB; }</style>
 </head>
 <body>
 <noscript><p style="font:16px system-ui;text-align:center;padding:40px">This page is encrypted and needs JavaScript to decrypt.</p></noscript>
@@ -26,7 +28,12 @@
     return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(P.iv) }, key, unb64(P.ct)));
   }
   const gate = SpectralGate.create({
+    // Plan facts live here, not in spectral-gate.js (visual code only): deadline chip, brand, clock prefix, footer.
+    deadline: Date.UTC(2027, 0, 12, 11, 59), // 11 Jan 2027, 23:59 AoE
     copy: {
+      brand: "IGARSS·27 / Spectral Gate",
+      place: "64.15° N · 21.94° W · Reykjavík",
+      foot: "Deadline 11 Jan 2027 · 23:59 AoE",
       kicker: "IGARSS 2027 · encrypted downlink",
       title: "Spectral\nGate.",
       sub: "Twelve bands, one password. Every character you type pulls a band out of the cube. Only the right sequence turns this noise back into a plan.",
@@ -43,6 +50,9 @@
       try { html = await decrypt(value); }
       catch { gate.busy(false).fail("Wrong password. The signal stays scrambled."); return; }
       await gate.success("Signal acquired");
+      // document.open keeps this JS realm: close the gate (stops its loop, disposes and loses its WebGL context)
+      // before the page mounts its own world, so only one context is ever live.
+      await gate.close();
       window.__SPRINT_UNLOCKED = true;
       document.open(); document.write(html); document.close();
     }

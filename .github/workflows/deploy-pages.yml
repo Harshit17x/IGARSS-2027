@@ -34,8 +34,14 @@ jobs:
         run: |
           mkdir -p _site
           node tools/encrypt-page.mjs igarss-sprint.html _site/index.html
-          # Visual code only (3D gate + aurora); the decrypted page loads it for its hero.
+          # Visual code only, no plan text (3D gate, 3D world, SVG art); the decrypted page loads these by src.
+          # Same rule encrypt-page.mjs applies to spectral-gate.js: no closing script tag inside.
+          for f in sprint-3d.js sprint-art.js; do
+            if grep -qi '</script' "$f"; then echo "$f must not contain a closing script tag." >&2; exit 1; fi
+          done
           cp spectral-gate.js _site/spectral-gate.js
+          cp sprint-3d.js _site/sprint-3d.js
+          cp sprint-art.js _site/sprint-art.js
           touch _site/.nojekyll
       - name: Setup Pages
         uses: actions/configure-pages@v5
